@@ -256,9 +256,9 @@ struct StickersView: View {
 
     private var controls: some View {
         HStack(alignment: .center, spacing: u(22)) {
-            PillButton(title: "Random word", symbol: "shuffle", width: 280) { draw(.word) }
+            PillButton(title: "Random word", symbol: "shuffle", width: 300) { draw(.word) }
                 .accessibilityIdentifier("stickers.randomWord")
-            PillButton(title: "Random sound", symbol: "shuffle", width: 280, style: .lavender) { draw(.sound) }
+            PillButton(title: "Random sound", symbol: "shuffle", width: 300, style: .lavender) { draw(.sound) }
                 .accessibilityIdentifier("stickers.randomSound")
             Menu {
                 Button("All finished levels") { filter = nil; card = nil }
@@ -289,22 +289,22 @@ struct StickersView: View {
                 if card.kind == .word {
                     Text("Try it! Then check.").font(Typeface.child(u(26))).foregroundStyle(Palette.inkSoft)
                     HStack(alignment: .center, spacing: u(20)) {
-                        AudioButton(audioID: app.wordID(card.value), title: "Hear word", width: 250, highlightKey: "sticker.word")
+                        AudioButton(audioID: app.wordID(card.value), title: "Hear word", width: 280, highlightKey: "sticker.word")
                         if let picture = app.word(card.value)?.picture, UIImage(named: picture) != nil {
                             if showPicture {
                                 Image(picture).resizable().scaledToFit().frame(width: u(150), height: u(120))
                                     .accessibilityLabel("picture for \(card.value)")
                             } else {
-                                PillButton(title: "Show picture", symbol: "photo", width: 250, style: .cream) { showPicture = true }
+                                PillButton(title: "Show picture", symbol: "photo", width: 280, style: .cream) { showPicture = true }
                             }
                         }
                     }
                     .alignedRow()
                 } else {
-                    AudioButton(audioID: soundAudio(card), title: "Hear sound", width: 250, highlightKey: "sticker.sound")
+                    AudioButton(audioID: soundAudio(card), title: "Hear sound", width: 280, highlightKey: "sticker.sound")
                         .fixedSize()
                 }
-                PillButton(title: "Another", symbol: "arrow.clockwise", width: 250) { draw(card.kind, avoid: card) }
+                PillButton(title: "Another", symbol: "arrow.clockwise", width: 280) { draw(card.kind, avoid: card) }
                     .fixedSize()
                     .accessibilityIdentifier("stickers.another")
             }

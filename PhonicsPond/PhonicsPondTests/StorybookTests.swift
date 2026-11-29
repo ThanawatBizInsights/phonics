@@ -121,16 +121,16 @@ final class StorybookTests: XCTestCase {
 
     func testBooksAlwaysOpenAtPageOne() {
         // New, unfinished (saved position on page 4) and finished books all open at Page 1.
-        XCTAssertEqual(AppModel.openingPage(requested: nil, pageCount: 5), 0)
+        XCTAssertEqual(StoryLibrary.openingPage(requested: nil, pageCount: 5), 0)
         var data = ProgressData()
         let book = library.book(level: 1)!
         data.setStoryPosition(bookID: book.id, page: 3)
-        XCTAssertEqual(AppModel.openingPage(requested: nil, pageCount: book.pages.count), 0, "an old saved position is ignored")
+        XCTAssertEqual(StoryLibrary.openingPage(requested: nil, pageCount: book.pages.count), 0, "an old saved position is ignored")
         for page in book.pages { _ = data.finishPage(page, in: book, library: library) }
-        XCTAssertEqual(AppModel.openingPage(requested: nil, pageCount: book.pages.count), 0)
+        XCTAssertEqual(StoryLibrary.openingPage(requested: nil, pageCount: book.pages.count), 0)
         // An explicit page is still clamped to the book.
-        XCTAssertEqual(AppModel.openingPage(requested: 9, pageCount: 5), 4)
-        XCTAssertEqual(AppModel.openingPage(requested: -2, pageCount: 5), 0)
+        XCTAssertEqual(StoryLibrary.openingPage(requested: 9, pageCount: 5), 4)
+        XCTAssertEqual(StoryLibrary.openingPage(requested: -2, pageCount: 5), 0)
     }
 
     func testRereadingAFinishedBookKeepsTrophiesUnlocksAndStickers() {

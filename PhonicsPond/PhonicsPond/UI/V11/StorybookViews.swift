@@ -145,7 +145,7 @@ struct StoryPageView: View {
                 AudioButton(audioID: page.narration, title: "Read to me", icon: "icon_read_aloud",
                             fallback: "book.fill", highlightKey: "story.line")
                     .fixedSize()
-                    .position(x: u(1040), y: u(64))
+                    .position(x: u(1028), y: u(64))
 
                 VStack {
                     Spacer(minLength: 0)
@@ -187,7 +187,7 @@ struct StoryPageView: View {
 
             ViewThatFits(in: .horizontal) {
                 // Wide: [Previous page] · chips · Hear sounds · [Next page]
-                HStack(alignment: .center, spacing: u(18)) {
+                HStack(alignment: .center, spacing: u(12)) {
                     previousButton
                     Spacer(minLength: u(8))
                     targets(page)
@@ -214,7 +214,8 @@ struct StoryPageView: View {
         .creamPanel(radius: 40)
     }
 
-    private static let navWidth: CGFloat = 270
+    /// Fits "Previous page" on one line at the default text size (measured with Andika Bold: 181 pt of 193).
+    private static let navWidth: CGFloat = 284
 
     private var previousButton: some View {
         PillButton(title: "Previous page", symbol: "arrow.left", width: Self.navWidth, style: .cream, enabled: index > 0) {

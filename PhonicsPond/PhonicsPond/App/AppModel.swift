@@ -107,14 +107,9 @@ final class AppModel {
     func openStory(_ bookID: String, page: Int? = nil) {
         guard let book = library.book(id: bookID), store.data.isUnlocked(book, in: library) else { return }
         audio.stop()
-        let target = Self.openingPage(requested: page, pageCount: book.pages.count)
+        let target = StoryLibrary.openingPage(requested: page, pageCount: book.pages.count)
         store.update { $0.setStoryPosition(bookID: bookID, page: target) }   // remembers the last book for Home
         route = .story(bookID: bookID, page: target)
-    }
-
-    /// Page 1 unless a page is asked for explicitly (clamped to the book).
-    nonisolated static func openingPage(requested: Int?, pageCount: Int) -> Int {
-        min(max(requested ?? 0, 0), max(pageCount - 1, 0))
     }
 
     /// "Level 1 · 3 of 5 trophies" (or "Level 1 · finished") for the Home card, once a book has been opened.

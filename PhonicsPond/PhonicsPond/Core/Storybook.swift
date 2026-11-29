@@ -58,6 +58,12 @@ struct StoryLibrary: Codable, Equatable {
     func book(level: Int) -> StoryBook? { books.first { $0.level == level } }
     func book(id: String) -> StoryBook? { books.first { $0.id == id } }
 
+    /// The page a book opens at: Page 1 (index 0) unless a page is asked for explicitly,
+    /// clamped to the book. Saved reading positions are never used to resume.
+    static func openingPage(requested: Int?, pageCount: Int) -> Int {
+        min(max(requested ?? 0, 0), max(pageCount - 1, 0))
+    }
+
     static func load(from bundle: Bundle = .main) throws -> StoryLibrary {
         guard let url = bundle.url(forResource: "storybooks", withExtension: "json") else {
             throw ContentError.missingFile("storybooks.json")
