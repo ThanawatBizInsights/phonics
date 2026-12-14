@@ -305,6 +305,85 @@ final class StorybookFlowUITests: XCTestCase {
         XCTAssertEqual(el("story.line").label, "Pat sat.")
     }
 
+    // MARK: Word-by-word highlight (v1.4)
+
+    private let songLength: Double = 135
+
+    /// Taps the progress bar at `seconds` into Book 1's song.
+    private func seek(to seconds: Double) {
+        let bar = el("song.progress")
+        XCTAssertTrue(bar.waitForExistence(timeout: 5))
+        bar.coordinate(withNormalizedOffset: CGVector(dx: seconds / songLength, dy: 0.5)).tap()
+    }
+
+    private func lineValue(_ line: String) -> String { (el("song.line.\(line)").value as? String) ?? "" }
+
+    func testHighlightFollowsTheSingingAndFreezesOnPause() {
+        launch()
+        tapWhenReady("home.storybook")
+        tapWhenReady("cover.l1")
+        XCTAssertTrue(el("song.line.s0.l0").waitForExistence(timeout: 5))
+        XCTAssertEqual(lineValue("s0.l0"), "", "paused at 0:00: nothing highlighted")
+        tapWhenReady("song.playPause")
+        let first = NSPredicate(format: "value BEGINSWITH 'singing'")
+        XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: first, object: el("song.line.s0.l0"))], timeout: 4),
+                       .completed, "“Pat sat by the pond one night” lights up word by word")
+        tapWhenReady("song.playPause")
+        let frozen = lineValue("s0.l0")
+        Thread.sleep(forTimeInterval: 1.5)
+        XCTAssertEqual(lineValue("s0.l0"), frozen, "Pause freezes the highlight on the current word")
+        tapWhenReady("song.playPause")   // resume from the real position
+        XCTAssertEqual(el("song.playPause").label, "Pause")
+    }
+
+    func testSeekShowsTheRightWordAndLineAtOnce() {
+        launch()
+        tapWhenReady("home.storybook")
+        tapWhenReady("cover.l1")
+        seek(to: 75)   // the held third "Goodnight," of the chorus
+        XCTAssertEqual(lineValue("s2.l1"), "singing Goodnight,")
+        XCTAssertTrue(el("song.line.s2.l1").isHittable, "the lyrics scrolled to the chorus")
+        XCTAssertEqual(el("song.playPause").label, "Play", "seeking doesn't start the song")
+        // Held note: still the same word a moment later while singing.
+        tapWhenReady("song.playPause")
+        Thread.sleep(forTimeInterval: 1.0)
+        XCTAssertEqual(lineValue("s2.l1"), "singing Goodnight,", "a held note keeps its word")
+        tapWhenReady("song.playPause")
+        // Instrumental break: no word anywhere nearby.
+        seek(to: 101)
+        XCTAssertEqual(lineValue("s2.l3"), "")
+        XCTAssertEqual(lineValue("s3.l0"), "")
+    }
+
+    func testRestartClearsTheHighlightAndScrollsBackToVerseOne() {
+        launch()
+        tapWhenReady("home.storybook")
+        tapWhenReady("cover.l1")
+        seek(to: 110)
+        XCTAssertTrue(lineValue("s3.l0").hasPrefix("singing"))
+        tapWhenReady("song.restart")
+        XCTAssertTrue(el("song.line.s0.l0").isHittable, "back at the first verse")
+        XCTAssertEqual(lineValue("s3.l0"), "")
+        XCTAssertEqual(el("song.playPause").label, "Pause")
+    }
+
+    func testOpeningTheWordCardsStopsTheSongAndItsHighlight() {
+        launch()
+        tapWhenReady("home.storybook")
+        tapWhenReady("cover.l1")
+        tapWhenReady("song.playPause")
+        Thread.sleep(forTimeInterval: 2)
+        tapWhenReady("song.learnWords")
+        tapWhenReady("trophy.nextPage")
+        XCTAssertEqual(el("card.word").label, "word sap")
+        XCTAssertFalse(el("song.lyrics").exists)
+        tapWhenReady("story.back")
+        tapWhenReady("cover.l1")
+        XCTAssertEqual(el("song.playPause").label, "Play", "reopens paused")
+        XCTAssertTrue(el("song.time").label.hasPrefix("0 seconds of"))
+        XCTAssertEqual(lineValue("s0.l0"), "")
+    }
+
     func testBonusSingAlongIsComingSoonOutsideTheLevels() {
         launch()
         tapWhenReady("home.storybook")

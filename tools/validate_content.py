@@ -171,6 +171,51 @@ if any(w == "as" for t in phon[0]["tiles"] for w in t["examples"]):
     problems.append("Level 1 phonics examples must not include as")
 
 # 2c. Songbook: one song per book (1–12), bonus songs outside the levels, exact lyrics for ready songs.
+TIMING_DIR = os.path.join(APP, "Resources", "Content", "song_timing")
+
+
+def timing_problems(song):
+    """Word timing must belong to this exact recording and cover every displayed word in order."""
+    import hashlib
+    out, sid = [], song["id"]
+    path = os.path.join(TIMING_DIR, song["timing"])
+    if not os.path.exists(path):
+        return [f"{sid}: timing file {song['timing']} is missing"]
+    t = json.load(open(path, encoding="utf-8"))
+    if song["status"] != "ready" or not song["audio"]:
+        return [f"{sid}: only a ready song with a recording can have word timing"]
+    if t.get("song") != sid or t.get("audio") != song["audio"]:
+        out.append(f"{sid}: timing is for {t.get('song')}/{t.get('audio')}")
+    audio = next((os.path.join(APP, "Resources", "Audio", f"{song['audio']}.{e}") for e in ("m4a", "wav", "caf", "mp3")
+                  if os.path.exists(os.path.join(APP, "Resources", "Audio", f"{song['audio']}.{e}"))), None)
+    if audio and hashlib.sha256(open(audio, "rb").read()).hexdigest() != t.get("audioSHA256"):
+        out.append(f"{sid}: {os.path.basename(audio)} changed since it was timed (SHA-256 differs): retime it")
+    if t.get("status") not in ("verified", "machineChecked", "pending"):
+        out.append(f"{sid}: timing status {t.get('status')!r} is not verified/machineChecked/pending")
+    if t.get("status") == "machineChecked":
+        chk = (t.get("checks") or {}).get("pocketsphinx") or {}
+        if not chk or chk.get("unresolved") != 0:
+            out.append(f"{sid}: machineChecked timing needs its cross-check numbers with no unresolved words")
+    expected = [(f"s{si}.l{li}.w{wi}", tok) for si, sec in enumerate(song["sections"])
+                for li, line in enumerate(sec["lines"]) for wi, tok in enumerate(line.split())]
+    words = t.get("words", [])
+    if [(w["id"], w["text"]) for w in words] != expected:
+        out.append(f"{sid}: timing words don't match the displayed lyrics token for token ({len(words)} cues, {len(expected)} words)")
+    prev = 0.0
+    for w in words:
+        if not w["start"] < w["end"]: out.append(f"{sid}: {w['id']} ends before it starts")
+        if w["start"] < prev - 1e-4: out.append(f"{sid}: {w['id']} overlaps the word before it")
+        if w["end"] - w["start"] < 0.08: out.append(f"{sid}: {w['id']} is shorter than 80 ms")
+        prev = w["end"]
+    if words and words[-1]["end"] > t.get("audioDuration", 0) + 0.05:
+        out.append(f"{sid}: cues run past the end of the recording")
+    return out
+
+
+known_timing = {s_["timing"] for s_ in songbook if s_.get("timing")}
+for f in sorted(os.listdir(TIMING_DIR)) if os.path.isdir(TIMING_DIR) else []:
+    if f not in known_timing: problems.append(f"song_timing/{f} is not used by any song")
+
 for lv in range(1, 13):
     n = [s_ for s_ in songbook if s_["book"] == lv]
     if len(n) != 1: problems.append(f"book {lv}: needs exactly one song (has {len(n)})")
@@ -185,8 +230,8 @@ for s_ in songbook:
         if any(not sec["lines"] for sec in s_["sections"]): problems.append(f"{s_['id']}: empty section")
     elif s_["audio"]:
         problems.append(f"{s_['id']}: a preparing song must not point at audio yet")
-    if s_["timings"] is not None and len(s_["timings"]) != len(lines):
-        problems.append(f"{s_['id']}: timings need one start time per lyric line")
+    if s_.get("timing"):
+        problems += timing_problems(s_)
     if s_["picture"] not in asset_names: problems.append(f"{s_['id']}: picture '{s_['picture']}' missing")
 if not any(s_["book"] is None for s_ in songbook): problems.append("no bonus song slot")
 

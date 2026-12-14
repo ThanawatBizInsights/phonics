@@ -44,7 +44,7 @@
      ]
     }
    ],
-   "timings": null,
+   "timing": "song_l1_golden_drop.timing.json",
    "credit": "ElevenLabs Music (eleven_music_v2_5), vocal-style take A: warm adult female. Provisional."
   },
   {
@@ -55,7 +55,7 @@
    "audio": null,
    "picture": "book_cover_02",
    "sections": [],
-   "timings": null,
+   "timing": null,
    "credit": null
   },
   {
@@ -66,7 +66,7 @@
    "audio": null,
    "picture": "book_cover_03",
    "sections": [],
-   "timings": null,
+   "timing": null,
    "credit": null
   },
   {
@@ -77,7 +77,7 @@
    "audio": null,
    "picture": "book_cover_04",
    "sections": [],
-   "timings": null,
+   "timing": null,
    "credit": null
   },
   {
@@ -88,7 +88,7 @@
    "audio": null,
    "picture": "book_cover_05",
    "sections": [],
-   "timings": null,
+   "timing": null,
    "credit": null
   },
   {
@@ -99,7 +99,7 @@
    "audio": null,
    "picture": "book_cover_06",
    "sections": [],
-   "timings": null,
+   "timing": null,
    "credit": null
   },
   {
@@ -110,7 +110,7 @@
    "audio": null,
    "picture": "book_cover_07",
    "sections": [],
-   "timings": null,
+   "timing": null,
    "credit": null
   },
   {
@@ -121,7 +121,7 @@
    "audio": null,
    "picture": "book_cover_08",
    "sections": [],
-   "timings": null,
+   "timing": null,
    "credit": null
   },
   {
@@ -132,7 +132,7 @@
    "audio": null,
    "picture": "book_cover_09",
    "sections": [],
-   "timings": null,
+   "timing": null,
    "credit": null
   },
   {
@@ -143,7 +143,7 @@
    "audio": null,
    "picture": "book_cover_10",
    "sections": [],
-   "timings": null,
+   "timing": null,
    "credit": null
   },
   {
@@ -154,7 +154,7 @@
    "audio": null,
    "picture": "book_cover_11",
    "sections": [],
-   "timings": null,
+   "timing": null,
    "credit": null
   },
   {
@@ -165,7 +165,7 @@
    "audio": null,
    "picture": "book_cover_12",
    "sections": [],
-   "timings": null,
+   "timing": null,
    "credit": null
   },
   {
@@ -176,7 +176,7 @@
    "audio": null,
    "picture": "book_cover_01",
    "sections": [],
-   "timings": null,
+   "timing": null,
    "credit": null
   }
  ]

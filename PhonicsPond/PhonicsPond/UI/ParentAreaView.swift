@@ -298,6 +298,21 @@ struct AudioStatusView: View {
                 Text("Add .wav files named exactly as below to PhonicsPond/PhonicsPond/Resources/Audio/ and rebuild. Missing clips are skipped, so lessons still work.")
                     .font(.callout).foregroundStyle(.secondary)
             }
+            SwiftUI.Section("Sing-along word highlighting") {
+                ForEach(app.songbook.songs) { song in
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(song.isBonus ? "Bonus: \(song.title)" : "Book \(song.book ?? 0): \(song.title)")
+                        Spacer()
+                        Text(Self.timingStatus(app.timing(for: song), song: song))
+                            .font(.callout).foregroundStyle(.secondary)
+                            .multilineTextAlignment(.trailing)
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("grownups.timing.\(song.id)")
+                }
+                Text("Words light up only with timing made for that exact recording (tools/align_song.py). Replacing a recording turns its highlighting off until it is retimed.")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
             SwiftUI.Section("Clips") {
                 ForEach(ids, id: \.self) { id in
                     HStack {
@@ -321,5 +336,18 @@ struct AudioStatusView: View {
             }
         }
         .onDisappear { app.audio.leaveScreen() }
+    }
+
+    static func timingStatus(_ result: SongTiming.LoadResult, song: Song) -> String {
+        switch result {
+        case .ready(let timing):
+            return timing.status == .verified
+                ? "Word by word · checked by ear"
+                : "Word by word · auto-checked, not yet reviewed by ear"
+        case .none:
+            return song.isReady ? "Lyrics only (no word timing yet)" : "New song coming soon"
+        case .notUsed(let why):
+            return "Lyrics only: \(why)"
+        }
     }
 }

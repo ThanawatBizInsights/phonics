@@ -1,0 +1,632 @@
+[
+ {
+  "id": "s0.l0.w0",
+  "text": "Pat",
+  "cue": 0.94,
+  "sphinx": 0.91,
+  "diff": -0.03
+ },
+ {
+  "id": "s0.l0.w1",
+  "text": "sat",
+  "cue": 1.52,
+  "sphinx": 1.54,
+  "diff": 0.02
+ },
+ {
+  "id": "s0.l0.w2",
+  "text": "by",
+  "cue": 2.28,
+  "sphinx": 2.28,
+  "diff": 0.0
+ },
+ {
+  "id": "s0.l0.w3",
+  "text": "the",
+  "cue": 4.12,
+  "sphinx": 4.1,
+  "diff": -0.02
+ },
+ {
+  "id": "s0.l0.w4",
+  "text": "pond",
+  "cue": 4.3,
+  "sphinx": 4.27,
+  "diff": -0.03
+ },
+ {
+  "id": "s0.l0.w5",
+  "text": "one",
+  "cue": 5.06,
+  "sphinx": 5.06,
+  "diff": 0.0
+ },
+ {
+  "id": "s0.l0.w6",
+  "text": "night.",
+  "cue": 5.72,
+  "sphinx": 5.62,
+  "diff": -0.1
+ },
+ {
+  "id": "s0.l1.w0",
+  "text": "The",
+  "cue": 7.52,
+  "sphinx": 7.53,
+  "diff": 0.01
+ },
+ {
+  "id": "s0.l1.w1",
+  "text": "moon",
+  "cue": 7.78,
+  "sphinx": 7.59,
+  "diff": -0.19
+ },
+ {
+  "id": "s0.l1.w2",
+  "text": "was",
+  "cue": 8.48,
+  "sphinx": 8.32,
+  "diff": -0.16
+ },
+ {
+  "id": "s0.l1.w3",
+  "text": "round",
+  "cue": 8.96,
+  "sphinx": 8.94,
+  "diff": -0.02
+ },
+ {
+  "id": "s0.l1.w4",
+  "text": "and",
+  "cue": 10.63,
+  "sphinx": 10.59,
+  "diff": -0.04
+ },
+ {
+  "id": "s0.l1.w5",
+  "text": "softly",
+  "cue": 10.88,
+  "sphinx": 10.85,
+  "diff": -0.03
+ },
+ {
+  "id": "s0.l1.w6",
+  "text": "bright.",
+  "cue": 12.25,
+  "sphinx": 12.22,
+  "diff": -0.03
+ },
+ {
+  "id": "s0.l2.w0",
+  "text": "A",
+  "cue": 14.16,
+  "sphinx": 14.15,
+  "diff": -0.01
+ },
+ {
+  "id": "s0.l2.w1",
+  "text": "golden",
+  "cue": 14.38,
+  "sphinx": 14.28,
+  "diff": -0.1
+ },
+ {
+  "id": "s0.l2.w2",
+  "text": "drop",
+  "cue": 15.66,
+  "sphinx": 15.54,
+  "diff": -0.12
+ },
+ {
+  "id": "s0.l2.w3",
+  "text": "hung",
+  "cue": 17.16,
+  "sphinx": 17.19,
+  "diff": 0.03
+ },
+ {
+  "id": "s0.l2.w4",
+  "text": "on",
+  "cue": 17.88,
+  "sphinx": 17.76,
+  "diff": -0.12
+ },
+ {
+  "id": "s0.l2.w5",
+  "text": "a",
+  "cue": 18.32,
+  "sphinx": 18.39,
+  "diff": 0.07
+ },
+ {
+  "id": "s0.l2.w6",
+  "text": "tree.",
+  "cue": 18.77,
+  "sphinx": 18.7,
+  "diff": -0.07
+ },
+ {
+  "id": "s0.l3.w0",
+  "text": "\u201cAre",
+  "cue": 21.03,
+  "sphinx": 21.1,
+  "diff": 0.07
+ },
+ {
+  "id": "s0.l3.w1",
+  "text": "you",
+  "cue": 21.73,
+  "sphinx": 21.64,
+  "diff": -0.09
+ },
+ {
+  "id": "s0.l3.w2",
+  "text": "crying?\u201d",
+  "cue": 22.15,
+  "sphinx": 22.16,
+  "diff": 0.01
+ },
+ {
+  "id": "s0.l3.w3",
+  "text": "whispered",
+  "cue": 24.29,
+  "sphinx": 24.22,
+  "diff": -0.07
+ },
+ {
+  "id": "s0.l3.w4",
+  "text": "Pat.",
+  "cue": 25.58,
+  "sphinx": 25.52,
+  "diff": -0.06
+ },
+ {
+  "id": "s0.l3.w5",
+  "text": "\u201cTell",
+  "cue": 27.23,
+  "sphinx": 27.29,
+  "diff": 0.06
+ },
+ {
+  "id": "s0.l3.w6",
+  "text": "me.\u201d",
+  "cue": 27.83,
+  "sphinx": 27.47,
+  "diff": -0.36
+ },
+ {
+  "id": "s1.l0.w0",
+  "text": "Mama",
+  "cue": 34.26,
+  "sphinx": 34.25,
+  "diff": -0.01
+ },
+ {
+  "id": "s1.l0.w1",
+  "text": "came",
+  "cue": 35.49,
+  "sphinx": 35.43,
+  "diff": -0.06
+ },
+ {
+  "id": "s1.l0.w2",
+  "text": "and",
+  "cue": 37.26,
+  "sphinx": 36.89,
+  "diff": -0.37
+ },
+ {
+  "id": "s1.l0.w3",
+  "text": "looked",
+  "cue": 37.79,
+  "sphinx": 37.69,
+  "diff": -0.1
+ },
+ {
+  "id": "s1.l0.w4",
+  "text": "up",
+  "cue": 38.38,
+  "sphinx": 38.39,
+  "diff": 0.01
+ },
+ {
+  "id": "s1.l0.w5",
+  "text": "too.",
+  "cue": 38.85,
+  "sphinx": 38.81,
+  "diff": -0.04
+ },
+ {
+  "id": "s1.l1.w0",
+  "text": "\u201cThat",
+  "cue": 40.64,
+  "sphinx": 40.58,
+  "diff": -0.06
+ },
+ {
+  "id": "s1.l1.w1",
+  "text": "little",
+  "cue": 41.02,
+  "sphinx": 40.91,
+  "diff": -0.11
+ },
+ {
+  "id": "s1.l1.w2",
+  "text": "drop",
+  "cue": 42.21,
+  "sphinx": 42.19,
+  "diff": -0.02
+ },
+ {
+  "id": "s1.l1.w3",
+  "text": "is",
+  "cue": 43.94,
+  "sphinx": 43.94,
+  "diff": 0.0
+ },
+ {
+  "id": "s1.l1.w4",
+  "text": "sap,\u201d",
+  "cue": 44.23,
+  "sphinx": 44.18,
+  "diff": -0.05
+ },
+ {
+  "id": "s1.l1.w5",
+  "text": "she",
+  "cue": 44.87,
+  "sphinx": 44.89,
+  "diff": 0.02
+ },
+ {
+  "id": "s1.l1.w6",
+  "text": "said.",
+  "cue": 45.41,
+  "sphinx": 45.43,
+  "diff": 0.02
+ },
+ {
+  "id": "s1.l2.w0",
+  "text": "\u201cIt",
+  "cue": 47.29,
+  "sphinx": 47.29,
+  "diff": 0.0
+ },
+ {
+  "id": "s1.l2.w1",
+  "text": "flows",
+  "cue": 47.48,
+  "sphinx": 47.6,
+  "diff": 0.12
+ },
+ {
+  "id": "s1.l2.w2",
+  "text": "inside",
+  "cue": 48.43,
+  "sphinx": 48.43,
+  "diff": 0.0
+ },
+ {
+  "id": "s1.l2.w3",
+  "text": "the",
+  "cue": 50.65,
+  "sphinx": 49.8,
+  "diff": -0.85
+ },
+ {
+  "id": "s1.l2.w4",
+  "text": "tree.\u201d",
+  "cue": 50.83,
+  "sphinx": 50.75,
+  "diff": -0.08
+ },
+ {
+  "id": "s1.l2.w5",
+  "text": "Pat",
+  "cue": 54.29,
+  "sphinx": 54.26,
+  "diff": -0.03
+ },
+ {
+  "id": "s1.l2.w6",
+  "text": "smiled,",
+  "cue": 54.81,
+  "sphinx": 54.82,
+  "diff": 0.01
+ },
+ {
+  "id": "s1.l3.w0",
+  "text": "Then",
+  "cue": 56.46,
+  "sphinx": 56.44,
+  "diff": -0.02
+ },
+ {
+  "id": "s1.l3.w1",
+  "text": "took",
+  "cue": 56.81,
+  "sphinx": 56.79,
+  "diff": -0.02
+ },
+ {
+  "id": "s1.l3.w2",
+  "text": "her",
+  "cue": 57.05,
+  "sphinx": 57.18,
+  "diff": 0.13
+ },
+ {
+  "id": "s1.l3.w3",
+  "text": "flipper,",
+  "cue": 57.64,
+  "sphinx": 57.47,
+  "diff": -0.17
+ },
+ {
+  "id": "s1.l3.w4",
+  "text": "off",
+  "cue": 59.36,
+  "sphinx": 58.21,
+  "diff": -1.15
+ },
+ {
+  "id": "s1.l3.w5",
+  "text": "to",
+  "cue": 60.55,
+  "sphinx": 58.28,
+  "diff": -2.27
+ },
+ {
+  "id": "s1.l3.w6",
+  "text": "bed.",
+  "cue": 61.05,
+  "sphinx": 60.84,
+  "diff": -0.21
+ },
+ {
+  "id": "s2.l0.w0",
+  "text": "Goodnight,",
+  "cue": 67.7,
+  "sphinx": 67.69,
+  "diff": -0.01
+ },
+ {
+  "id": "s2.l0.w1",
+  "text": "pond.",
+  "cue": 68.79,
+  "sphinx": 68.89,
+  "diff": 0.1
+ },
+ {
+  "id": "s2.l0.w2",
+  "text": "Goodnight,",
+  "cue": 71.05,
+  "sphinx": 71.03,
+  "diff": -0.02
+ },
+ {
+  "id": "s2.l0.w3",
+  "text": "tree.",
+  "cue": 72.14,
+  "sphinx": 72.13,
+  "diff": -0.01
+ },
+ {
+  "id": "s2.l1.w0",
+  "text": "Goodnight,",
+  "cue": 74.36,
+  "sphinx": 74.34,
+  "diff": -0.02
+ },
+ {
+  "id": "s2.l1.w1",
+  "text": "little",
+  "cue": 77.27,
+  "sphinx": 77.26,
+  "diff": -0.01
+ },
+ {
+  "id": "s2.l1.w2",
+  "text": "drop",
+  "cue": 77.67,
+  "sphinx": 77.66,
+  "diff": -0.01
+ },
+ {
+  "id": "s2.l1.w3",
+  "text": "of",
+  "cue": 78.31,
+  "sphinx": 78.4,
+  "diff": 0.09
+ },
+ {
+  "id": "s2.l1.w4",
+  "text": "sap.",
+  "cue": 78.8,
+  "sphinx": 78.78,
+  "diff": -0.02
+ },
+ {
+  "id": "s2.l2.w0",
+  "text": "Mama",
+  "cue": 80.98,
+  "sphinx": 80.94,
+  "diff": -0.04
+ },
+ {
+  "id": "s2.l2.w1",
+  "text": "tucked",
+  "cue": 82.12,
+  "sphinx": 82.08,
+  "diff": -0.04
+ },
+ {
+  "id": "s2.l2.w2",
+  "text": "the",
+  "cue": 83.94,
+  "sphinx": 83.93,
+  "diff": -0.01
+ },
+ {
+  "id": "s2.l2.w3",
+  "text": "blanket",
+  "cue": 84.19,
+  "sphinx": 84.14,
+  "diff": -0.05
+ },
+ {
+  "id": "s2.l2.w4",
+  "text": "in",
+  "cue": 85.66,
+  "sphinx": 85.1,
+  "diff": -0.56
+ },
+ {
+  "id": "s2.l3.w0",
+  "text": "And",
+  "cue": 87.28,
+  "sphinx": 87.3,
+  "diff": 0.02
+ },
+ {
+  "id": "s2.l3.w1",
+  "text": "gave",
+  "cue": 87.68,
+  "sphinx": 87.69,
+  "diff": 0.01
+ },
+ {
+  "id": "s2.l3.w2",
+  "text": "Pat\u2019s",
+  "cue": 88.87,
+  "sphinx": 88.84,
+  "diff": -0.03
+ },
+ {
+  "id": "s2.l3.w3",
+  "text": "head",
+  "cue": 89.57,
+  "sphinx": 89.72,
+  "diff": 0.15
+ },
+ {
+  "id": "s2.l3.w4",
+  "text": "a",
+  "cue": 92.29,
+  "sphinx": 92.31,
+  "diff": 0.02
+ },
+ {
+  "id": "s2.l3.w5",
+  "text": "gentle",
+  "cue": 92.53,
+  "sphinx": 92.45,
+  "diff": -0.08
+ },
+ {
+  "id": "s2.l3.w6",
+  "text": "pat.",
+  "cue": 94.33,
+  "sphinx": 93.55,
+  "diff": -0.78
+ },
+ {
+  "id": "s3.l0.w0",
+  "text": "The",
+  "cue": 107.5,
+  "sphinx": 107.45,
+  "diff": -0.05
+ },
+ {
+  "id": "s3.l0.w1",
+  "text": "pond",
+  "cue": 107.65,
+  "sphinx": 107.59,
+  "diff": -0.06
+ },
+ {
+  "id": "s3.l0.w2",
+  "text": "went",
+  "cue": 108.34,
+  "sphinx": 108.41,
+  "diff": 0.07
+ },
+ {
+  "id": "s3.l0.w3",
+  "text": "still.",
+  "cue": 108.74,
+  "sphinx": 108.75,
+  "diff": 0.01
+ },
+ {
+  "id": "s3.l0.w4",
+  "text": "The",
+  "cue": 110.59,
+  "sphinx": 110.61,
+  "diff": 0.02
+ },
+ {
+  "id": "s3.l0.w5",
+  "text": "stars",
+  "cue": 110.85,
+  "sphinx": 110.75,
+  "diff": -0.1
+ },
+ {
+  "id": "s3.l0.w6",
+  "text": "shone",
+  "cue": 111.53,
+  "sphinx": 111.53,
+  "diff": 0.0
+ },
+ {
+  "id": "s3.l0.w7",
+  "text": "bright.",
+  "cue": 112.29,
+  "sphinx": 112.24,
+  "diff": -0.05
+ },
+ {
+  "id": "s3.l1.w0",
+  "text": "Pat",
+  "cue": 114.3,
+  "sphinx": 114.28,
+  "diff": -0.02
+ },
+ {
+  "id": "s3.l1.w1",
+  "text": "closed",
+  "cue": 115.42,
+  "sphinx": 115.61,
+  "diff": 0.19
+ },
+ {
+  "id": "s3.l1.w2",
+  "text": "his",
+  "cue": 116.26,
+  "sphinx": 116.41,
+  "diff": 0.15
+ },
+ {
+  "id": "s3.l1.w3",
+  "text": "eyes.",
+  "cue": 117.32,
+  "sphinx": 117.35,
+  "diff": 0.03
+ },
+ {
+  "id": "s3.l1.w4",
+  "text": "\u201cGoodnight,",
+  "cue": 118.09,
+  "sphinx": 118.07,
+  "diff": -0.02
+ },
+ {
+  "id": "s3.l1.w5",
+  "text": "goodnight.\u201d",
+  "cue": 120.61,
+  "sphinx": 120.7,
+  "diff": 0.09
+ }
+]

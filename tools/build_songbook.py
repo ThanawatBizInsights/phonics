@@ -9,9 +9,10 @@ Format (one entry per song):
   audio      clip ID in Resources/Audio (ready songs only); null while preparing
   picture    asset shown beside the lyrics (the book's cover until a scene is made)
   sections   [{label, lines}]: the exact sung lyrics, line by line. Never paraphrase.
-  timings    optional start time (seconds) of every lyric line, in order. Only add timings that
-             were checked by ear against the recording; with null the app shows the lyrics for
-             manual scrolling and highlights nothing.
+  timing     word timing file for this exact recording (Resources/Content/song_timing/<audio>.timing.json,
+             written by tools/align_song.py), or null: the app shows the lyrics for manual scrolling
+             and highlights nothing. The file carries the recording's SHA-256, so a new take needs new
+             timing; status "pending" also turns highlighting off.
   credit     where the recording came from
 
 To add a song for Books 2–12: put its lyrics in SONGS below with status "preparing", add the
@@ -46,8 +47,8 @@ BOOK1 = {
             "The pond went still. The stars shone bright.",
             "Pat closed his eyes. “Goodnight, goodnight.”"]},
     ],
-    # Scribe gave word times for the provisional take, but nobody has checked them by ear yet.
-    "timings": None,
+    # Word cues aligned to the vocals of this take (status machineChecked: not yet reviewed by ear).
+    "timing": "song_l1_golden_drop.timing.json",
     "credit": "ElevenLabs Music (eleven_music_v2_5), vocal-style take A: warm adult female. Provisional.",
 }
 
@@ -57,10 +58,10 @@ for b in sorted(storybooks, key=lambda b: b["level"]):
     if b["level"] == 1:
         continue
     songs.append({"id": f"song.l{b['level']}", "book": b["level"], "title": b["title"], "status": "preparing",
-                  "audio": None, "picture": b["cover"], "sections": [], "timings": None, "credit": None})
+                  "audio": None, "picture": b["cover"], "sections": [], "timing": None, "credit": None})
 
 songs.append({"id": "song.bonus.lanterns", "book": None, "title": "Where the Lanterns Lead", "status": "preparing",
-              "audio": None, "picture": "book_cover_01", "sections": [], "timings": None, "credit": None})
+              "audio": None, "picture": "book_cover_01", "sections": [], "timing": None, "credit": None})
 
 with open(os.path.join(CONTENT, "songbook.json"), "w", encoding="utf-8") as f:
     json.dump({"version": 1, "songs": songs}, f, ensure_ascii=False, indent=1)

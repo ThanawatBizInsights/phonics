@@ -28,6 +28,15 @@ final class SongPlayer: NSObject {
     }
 
     var isPlaying: Bool { state.isPlaying }
+    /// Whether a sung word should be shown (playing, or paused on it). Never when stopped or finished.
+    var showsWord: Bool { state.showsWord }
+    /// The live playback position, read from the audio player itself: the source of truth for the
+    /// word highlight (the 250 ms `currentTime` is only for the clock).
+    var position: TimeInterval { player?.currentTime ?? 0 }
+    /// Bumped on Restart, so the lyrics can scroll back to the first verse.
+    private(set) var restartCount = 0
+    /// Bumped on every seek, so the lyrics can bring the new line into view at once.
+    private(set) var seekCount = 0
     var progress: Double { duration > 0 ? min(1, currentTime / duration) : 0 }
 
     func url(for id: String) -> URL? {
@@ -54,7 +63,13 @@ final class SongPlayer: NSObject {
 
     func play() { apply(state.play()) }
     func pause() { apply(state.pause(at: player?.currentTime ?? 0)) }
-    func restart() { apply(state.restart()) }
+    func restart() { restartCount += 1; apply(state.restart()) }
+    /// Jump to `time` (seconds), clamped to the recording.
+    func seek(to time: TimeInterval) {
+        guard player != nil else { return }
+        seekCount += 1
+        apply(state.seek(to: min(max(0, time), max(0, duration - 0.05))))
+    }
     func togglePlay() { isPlaying ? pause() : play() }
 
     /// Leaving the page or book, or the app going to the background: stop and go back to 0:00.
@@ -75,6 +90,8 @@ final class SongPlayer: NSObject {
                 player.currentTime = time
                 player.play()
                 startTicker()
+            case .seekAudio(let time):
+                player?.currentTime = time
             case .pauseAudio:
                 player?.pause()
                 stopTicker()

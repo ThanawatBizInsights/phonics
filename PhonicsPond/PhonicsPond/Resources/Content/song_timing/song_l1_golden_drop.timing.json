@@ -1,0 +1,698 @@
+{
+ "version": 1,
+ "song": "song.l1",
+ "audio": "song_l1_golden_drop",
+ "audioFile": "song_l1_golden_drop.m4a",
+ "audioSHA256": "685acb8d5e396b5e9b666113e0e45989648ac0ee72d5847d9c0556b89145895f",
+ "audioDuration": 135.001,
+ "status": "machineChecked",
+ "method": "ElevenLabs Scribe word order + Spleeter vocal-stem refinement (tools/align_song.py)",
+ "checkedBy": "automated checks only; not yet reviewed by ear",
+ "checks": {
+  "bundledVsScribeSource": {
+   "offsetMs": 0,
+   "correlation": 0.9993,
+   "note": "bundled m4a cross-correlated with the mp3 that Scribe transcribed"
+  },
+  "vocalStem": "Spleeter 2stems on the bundled m4a",
+  "pocketsphinx": {
+   "words": 90,
+   "medianAbsDiffMs": 40,
+   "p90AbsDiffMs": 190,
+   "flaggedOver120ms": 15,
+   "unresolved": 0,
+   "resolutions": [
+    {
+     "id": "s0.l1.w1",
+     "text": "moon",
+     "cue": 7.78,
+     "pocketsphinx": 7.59,
+     "decision": "keep cue",
+     "why": "legato boundary inside one held note; cue at the formant change, matches Scribe"
+    },
+    {
+     "id": "s0.l1.w2",
+     "text": "was",
+     "cue": 8.48,
+     "pocketsphinx": 8.32,
+     "decision": "keep cue",
+     "why": "legato boundary inside one held note; cue matches Scribe"
+    },
+    {
+     "id": "s0.l3.w6",
+     "text": "me.”",
+     "cue": 27.83,
+     "pocketsphinx": 27.47,
+     "decision": "keep cue",
+     "why": "pocketsphinx mark is inside “Tell”; “me” begins at the m closure, matches Scribe"
+    },
+    {
+     "id": "s1.l0.w2",
+     "text": "and",
+     "cue": 37.26,
+     "pocketsphinx": 36.89,
+     "decision": "keep cue",
+     "why": "pocketsphinx mark is in a breath (unvoiced, 36.9–37.2 s)"
+    },
+    {
+     "id": "s1.l2.w3",
+     "text": "the",
+     "cue": 50.65,
+     "pocketsphinx": 49.8,
+     "decision": "keep cue",
+     "why": "pocketsphinx mark is inside “inside”; “the” follows the dip at 50.6 s"
+    },
+    {
+     "id": "s1.l3.w2",
+     "text": "her",
+     "cue": 57.05,
+     "pocketsphinx": 57.18,
+     "decision": "keep cue",
+     "why": "cue at the h onset after the k closure; pocketsphinx marks the vowel"
+    },
+    {
+     "id": "s1.l3.w3",
+     "text": "flipper,",
+     "cue": 57.64,
+     "pocketsphinx": 57.47,
+     "decision": "keep cue",
+     "why": "cue at the energy dip before f; pocketsphinx 0.17 s earlier inside “her”"
+    },
+    {
+     "id": "s1.l3.w4",
+     "text": "off",
+     "cue": 59.36,
+     "pocketsphinx": 58.21,
+     "decision": "keep cue",
+     "why": "pocketsphinx lost its place in the held “flipper”; “off” starts after the gap at 59.36 s"
+    },
+    {
+     "id": "s1.l3.w5",
+     "text": "to",
+     "cue": 60.55,
+     "pocketsphinx": 58.28,
+     "decision": "keep cue",
+     "why": "as above; “to” starts at the dip at 60.55 s"
+    },
+    {
+     "id": "s1.l3.w6",
+     "text": "bed.",
+     "cue": 61.05,
+     "pocketsphinx": 60.84,
+     "decision": "keep cue",
+     "why": "pocketsphinx mark is inside “to”; “bed” starts at the dip at 61.05 s"
+    },
+    {
+     "id": "s2.l2.w4",
+     "text": "in",
+     "cue": 85.66,
+     "pocketsphinx": 85.1,
+     "decision": "keep cue",
+     "why": "pocketsphinx mark is at the bl- dip inside “blanket”; “in” starts at the dip at 85.66 s"
+    },
+    {
+     "id": "s2.l3.w3",
+     "text": "head",
+     "cue": 89.57,
+     "pocketsphinx": 89.72,
+     "decision": "keep cue",
+     "why": "cue at the h onset; pocketsphinx marks the vowel"
+    },
+    {
+     "id": "s2.l3.w6",
+     "text": "pat.",
+     "cue": 94.33,
+     "pocketsphinx": 93.55,
+     "decision": "keep cue",
+     "why": "pocketsphinx mark is inside “gentle”; “pat” starts at the dip at 94.33 s"
+    },
+    {
+     "id": "s3.l1.w1",
+     "text": "closed",
+     "cue": 115.42,
+     "pocketsphinx": 115.61,
+     "decision": "keep cue",
+     "why": "cue at the k burst; pocketsphinx marks the vowel"
+    },
+    {
+     "id": "s3.l1.w2",
+     "text": "his",
+     "cue": 116.26,
+     "pocketsphinx": 116.41,
+     "decision": "keep cue",
+     "why": "cue at the h onset; pocketsphinx marks the vowel"
+    }
+   ]
+  },
+  "spotChecks": [
+   "Verse 1 0–29 s",
+   "Chorus 63–80 s",
+   "Quiet ending 97–124 s",
+   "held note “Goodnight,” 74.4–76.7 s",
+   "instrumental 95.9–107.5 s (no word)"
+  ],
+  "listenedBy": null
+ },
+ "words": [
+  {
+   "id": "s0.l0.w0",
+   "text": "Pat",
+   "start": 0.94,
+   "end": 1.52
+  },
+  {
+   "id": "s0.l0.w1",
+   "text": "sat",
+   "start": 1.52,
+   "end": 2.16
+  },
+  {
+   "id": "s0.l0.w2",
+   "text": "by",
+   "start": 2.28,
+   "end": 3.43
+  },
+  {
+   "id": "s0.l0.w3",
+   "text": "the",
+   "start": 4.12,
+   "end": 4.3
+  },
+  {
+   "id": "s0.l0.w4",
+   "text": "pond",
+   "start": 4.3,
+   "end": 5.06
+  },
+  {
+   "id": "s0.l0.w5",
+   "text": "one",
+   "start": 5.06,
+   "end": 5.72
+  },
+  {
+   "id": "s0.l0.w6",
+   "text": "night.",
+   "start": 5.72,
+   "end": 6.47
+  },
+  {
+   "id": "s0.l1.w0",
+   "text": "The",
+   "start": 7.52,
+   "end": 7.78
+  },
+  {
+   "id": "s0.l1.w1",
+   "text": "moon",
+   "start": 7.78,
+   "end": 8.48
+  },
+  {
+   "id": "s0.l1.w2",
+   "text": "was",
+   "start": 8.48,
+   "end": 8.96
+  },
+  {
+   "id": "s0.l1.w3",
+   "text": "round",
+   "start": 8.96,
+   "end": 10.2
+  },
+  {
+   "id": "s0.l1.w4",
+   "text": "and",
+   "start": 10.63,
+   "end": 10.88
+  },
+  {
+   "id": "s0.l1.w5",
+   "text": "softly",
+   "start": 10.88,
+   "end": 12.14
+  },
+  {
+   "id": "s0.l1.w6",
+   "text": "bright.",
+   "start": 12.25,
+   "end": 13.1
+  },
+  {
+   "id": "s0.l2.w0",
+   "text": "A",
+   "start": 14.16,
+   "end": 14.3
+  },
+  {
+   "id": "s0.l2.w1",
+   "text": "golden",
+   "start": 14.38,
+   "end": 15.66
+  },
+  {
+   "id": "s0.l2.w2",
+   "text": "drop",
+   "start": 15.66,
+   "end": 16.67
+  },
+  {
+   "id": "s0.l2.w3",
+   "text": "hung",
+   "start": 17.16,
+   "end": 17.88
+  },
+  {
+   "id": "s0.l2.w4",
+   "text": "on",
+   "start": 17.88,
+   "end": 18.32
+  },
+  {
+   "id": "s0.l2.w5",
+   "text": "a",
+   "start": 18.32,
+   "end": 18.77
+  },
+  {
+   "id": "s0.l2.w6",
+   "text": "tree.",
+   "start": 18.77,
+   "end": 19.76
+  },
+  {
+   "id": "s0.l3.w0",
+   "text": "“Are",
+   "start": 21.03,
+   "end": 21.73
+  },
+  {
+   "id": "s0.l3.w1",
+   "text": "you",
+   "start": 21.73,
+   "end": 22.15
+  },
+  {
+   "id": "s0.l3.w2",
+   "text": "crying?”",
+   "start": 22.15,
+   "end": 24.21
+  },
+  {
+   "id": "s0.l3.w3",
+   "text": "whispered",
+   "start": 24.29,
+   "end": 25.58
+  },
+  {
+   "id": "s0.l3.w4",
+   "text": "Pat.",
+   "start": 25.58,
+   "end": 26.56
+  },
+  {
+   "id": "s0.l3.w5",
+   "text": "“Tell",
+   "start": 27.23,
+   "end": 27.83
+  },
+  {
+   "id": "s0.l3.w6",
+   "text": "me.”",
+   "start": 27.83,
+   "end": 28.23
+  },
+  {
+   "id": "s1.l0.w0",
+   "text": "Mama",
+   "start": 34.26,
+   "end": 35.49
+  },
+  {
+   "id": "s1.l0.w1",
+   "text": "came",
+   "start": 35.49,
+   "end": 36.78
+  },
+  {
+   "id": "s1.l0.w2",
+   "text": "and",
+   "start": 37.26,
+   "end": 37.79
+  },
+  {
+   "id": "s1.l0.w3",
+   "text": "looked",
+   "start": 37.79,
+   "end": 38.38
+  },
+  {
+   "id": "s1.l0.w4",
+   "text": "up",
+   "start": 38.38,
+   "end": 38.85
+  },
+  {
+   "id": "s1.l0.w5",
+   "text": "too.",
+   "start": 38.85,
+   "end": 39.81
+  },
+  {
+   "id": "s1.l1.w0",
+   "text": "“That",
+   "start": 40.64,
+   "end": 41.02
+  },
+  {
+   "id": "s1.l1.w1",
+   "text": "little",
+   "start": 41.02,
+   "end": 42.21
+  },
+  {
+   "id": "s1.l1.w2",
+   "text": "drop",
+   "start": 42.21,
+   "end": 43.85
+  },
+  {
+   "id": "s1.l1.w3",
+   "text": "is",
+   "start": 43.94,
+   "end": 44.23
+  },
+  {
+   "id": "s1.l1.w4",
+   "text": "sap,”",
+   "start": 44.23,
+   "end": 44.87
+  },
+  {
+   "id": "s1.l1.w5",
+   "text": "she",
+   "start": 44.87,
+   "end": 45.41
+  },
+  {
+   "id": "s1.l1.w6",
+   "text": "said.",
+   "start": 45.41,
+   "end": 46.48
+  },
+  {
+   "id": "s1.l2.w0",
+   "text": "“It",
+   "start": 47.29,
+   "end": 47.48
+  },
+  {
+   "id": "s1.l2.w1",
+   "text": "flows",
+   "start": 47.48,
+   "end": 48.43
+  },
+  {
+   "id": "s1.l2.w2",
+   "text": "inside",
+   "start": 48.43,
+   "end": 50.57
+  },
+  {
+   "id": "s1.l2.w3",
+   "text": "the",
+   "start": 50.65,
+   "end": 50.83
+  },
+  {
+   "id": "s1.l2.w4",
+   "text": "tree.”",
+   "start": 50.83,
+   "end": 52.3
+  },
+  {
+   "id": "s1.l2.w5",
+   "text": "Pat",
+   "start": 54.29,
+   "end": 54.81
+  },
+  {
+   "id": "s1.l2.w6",
+   "text": "smiled,",
+   "start": 54.81,
+   "end": 56.34
+  },
+  {
+   "id": "s1.l3.w0",
+   "text": "Then",
+   "start": 56.46,
+   "end": 56.81
+  },
+  {
+   "id": "s1.l3.w1",
+   "text": "took",
+   "start": 56.81,
+   "end": 57.05
+  },
+  {
+   "id": "s1.l3.w2",
+   "text": "her",
+   "start": 57.05,
+   "end": 57.64
+  },
+  {
+   "id": "s1.l3.w3",
+   "text": "flipper,",
+   "start": 57.64,
+   "end": 59.22
+  },
+  {
+   "id": "s1.l3.w4",
+   "text": "off",
+   "start": 59.36,
+   "end": 60.55
+  },
+  {
+   "id": "s1.l3.w5",
+   "text": "to",
+   "start": 60.55,
+   "end": 61.05
+  },
+  {
+   "id": "s1.l3.w6",
+   "text": "bed.",
+   "start": 61.05,
+   "end": 62.23
+  },
+  {
+   "id": "s2.l0.w0",
+   "text": "Goodnight,",
+   "start": 67.7,
+   "end": 68.79
+  },
+  {
+   "id": "s2.l0.w1",
+   "text": "pond.",
+   "start": 68.79,
+   "end": 70.28
+  },
+  {
+   "id": "s2.l0.w2",
+   "text": "Goodnight,",
+   "start": 71.05,
+   "end": 72.14
+  },
+  {
+   "id": "s2.l0.w3",
+   "text": "tree.",
+   "start": 72.14,
+   "end": 73.17
+  },
+  {
+   "id": "s2.l1.w0",
+   "text": "Goodnight,",
+   "start": 74.36,
+   "end": 76.67
+  },
+  {
+   "id": "s2.l1.w1",
+   "text": "little",
+   "start": 77.27,
+   "end": 77.67
+  },
+  {
+   "id": "s2.l1.w2",
+   "text": "drop",
+   "start": 77.67,
+   "end": 78.31
+  },
+  {
+   "id": "s2.l1.w3",
+   "text": "of",
+   "start": 78.31,
+   "end": 78.8
+  },
+  {
+   "id": "s2.l1.w4",
+   "text": "sap.",
+   "start": 78.8,
+   "end": 79.77
+  },
+  {
+   "id": "s2.l2.w0",
+   "text": "Mama",
+   "start": 80.98,
+   "end": 82.12
+  },
+  {
+   "id": "s2.l2.w1",
+   "text": "tucked",
+   "start": 82.12,
+   "end": 83.85
+  },
+  {
+   "id": "s2.l2.w2",
+   "text": "the",
+   "start": 83.94,
+   "end": 84.19
+  },
+  {
+   "id": "s2.l2.w3",
+   "text": "blanket",
+   "start": 84.19,
+   "end": 85.66
+  },
+  {
+   "id": "s2.l2.w4",
+   "text": "in",
+   "start": 85.66,
+   "end": 86.49
+  },
+  {
+   "id": "s2.l3.w0",
+   "text": "And",
+   "start": 87.28,
+   "end": 87.68
+  },
+  {
+   "id": "s2.l3.w1",
+   "text": "gave",
+   "start": 87.68,
+   "end": 88.87
+  },
+  {
+   "id": "s2.l3.w2",
+   "text": "Pat’s",
+   "start": 88.87,
+   "end": 89.57
+  },
+  {
+   "id": "s2.l3.w3",
+   "text": "head",
+   "start": 89.57,
+   "end": 90.85
+  },
+  {
+   "id": "s2.l3.w4",
+   "text": "a",
+   "start": 92.29,
+   "end": 92.53
+  },
+  {
+   "id": "s2.l3.w5",
+   "text": "gentle",
+   "start": 92.53,
+   "end": 94.33
+  },
+  {
+   "id": "s2.l3.w6",
+   "text": "pat.",
+   "start": 94.33,
+   "end": 95.87
+  },
+  {
+   "id": "s3.l0.w0",
+   "text": "The",
+   "start": 107.5,
+   "end": 107.65
+  },
+  {
+   "id": "s3.l0.w1",
+   "text": "pond",
+   "start": 107.65,
+   "end": 108.34
+  },
+  {
+   "id": "s3.l0.w2",
+   "text": "went",
+   "start": 108.34,
+   "end": 108.74
+  },
+  {
+   "id": "s3.l0.w3",
+   "text": "still.",
+   "start": 108.74,
+   "end": 110.09
+  },
+  {
+   "id": "s3.l0.w4",
+   "text": "The",
+   "start": 110.59,
+   "end": 110.85
+  },
+  {
+   "id": "s3.l0.w5",
+   "text": "stars",
+   "start": 110.85,
+   "end": 111.53
+  },
+  {
+   "id": "s3.l0.w6",
+   "text": "shone",
+   "start": 111.53,
+   "end": 112.29
+  },
+  {
+   "id": "s3.l0.w7",
+   "text": "bright.",
+   "start": 112.29,
+   "end": 113.35
+  },
+  {
+   "id": "s3.l1.w0",
+   "text": "Pat",
+   "start": 114.3,
+   "end": 115.42
+  },
+  {
+   "id": "s3.l1.w1",
+   "text": "closed",
+   "start": 115.42,
+   "end": 116.26
+  },
+  {
+   "id": "s3.l1.w2",
+   "text": "his",
+   "start": 116.26,
+   "end": 117.32
+  },
+  {
+   "id": "s3.l1.w3",
+   "text": "eyes.",
+   "start": 117.32,
+   "end": 118.09
+  },
+  {
+   "id": "s3.l1.w4",
+   "text": "“Goodnight,",
+   "start": 118.09,
+   "end": 120.02
+  },
+  {
+   "id": "s3.l1.w5",
+   "text": "goodnight.”",
+   "start": 120.61,
+   "end": 122.94
+  }
+ ]
+}

@@ -1,0 +1,145 @@
+{
+ "bundledVsScribeSource": {
+  "offsetMs": 0,
+  "correlation": 0.9993,
+  "note": "bundled m4a cross-correlated with the mp3 that Scribe transcribed"
+ },
+ "vocalStem": "Spleeter 2stems on the bundled m4a",
+ "pocketsphinx": {
+  "words": 90,
+  "medianAbsDiffMs": 40,
+  "p90AbsDiffMs": 190,
+  "flaggedOver120ms": 15,
+  "unresolved": 0,
+  "resolutions": [
+   {
+    "id": "s0.l1.w1",
+    "text": "moon",
+    "cue": 7.78,
+    "pocketsphinx": 7.59,
+    "decision": "keep cue",
+    "why": "legato boundary inside one held note; cue at the formant change, matches Scribe"
+   },
+   {
+    "id": "s0.l1.w2",
+    "text": "was",
+    "cue": 8.48,
+    "pocketsphinx": 8.32,
+    "decision": "keep cue",
+    "why": "legato boundary inside one held note; cue matches Scribe"
+   },
+   {
+    "id": "s0.l3.w6",
+    "text": "me.”",
+    "cue": 27.83,
+    "pocketsphinx": 27.47,
+    "decision": "keep cue",
+    "why": "pocketsphinx mark is inside “Tell”; “me” begins at the m closure, matches Scribe"
+   },
+   {
+    "id": "s1.l0.w2",
+    "text": "and",
+    "cue": 37.26,
+    "pocketsphinx": 36.89,
+    "decision": "keep cue",
+    "why": "pocketsphinx mark is in a breath (unvoiced, 36.9–37.2 s)"
+   },
+   {
+    "id": "s1.l2.w3",
+    "text": "the",
+    "cue": 50.65,
+    "pocketsphinx": 49.8,
+    "decision": "keep cue",
+    "why": "pocketsphinx mark is inside “inside”; “the” follows the dip at 50.6 s"
+   },
+   {
+    "id": "s1.l3.w2",
+    "text": "her",
+    "cue": 57.05,
+    "pocketsphinx": 57.18,
+    "decision": "keep cue",
+    "why": "cue at the h onset after the k closure; pocketsphinx marks the vowel"
+   },
+   {
+    "id": "s1.l3.w3",
+    "text": "flipper,",
+    "cue": 57.64,
+    "pocketsphinx": 57.47,
+    "decision": "keep cue",
+    "why": "cue at the energy dip before f; pocketsphinx 0.17 s earlier inside “her”"
+   },
+   {
+    "id": "s1.l3.w4",
+    "text": "off",
+    "cue": 59.36,
+    "pocketsphinx": 58.21,
+    "decision": "keep cue",
+    "why": "pocketsphinx lost its place in the held “flipper”; “off” starts after the gap at 59.36 s"
+   },
+   {
+    "id": "s1.l3.w5",
+    "text": "to",
+    "cue": 60.55,
+    "pocketsphinx": 58.28,
+    "decision": "keep cue",
+    "why": "as above; “to” starts at the dip at 60.55 s"
+   },
+   {
+    "id": "s1.l3.w6",
+    "text": "bed.",
+    "cue": 61.05,
+    "pocketsphinx": 60.84,
+    "decision": "keep cue",
+    "why": "pocketsphinx mark is inside “to”; “bed” starts at the dip at 61.05 s"
+   },
+   {
+    "id": "s2.l2.w4",
+    "text": "in",
+    "cue": 85.66,
+    "pocketsphinx": 85.1,
+    "decision": "keep cue",
+    "why": "pocketsphinx mark is at the bl- dip inside “blanket”; “in” starts at the dip at 85.66 s"
+   },
+   {
+    "id": "s2.l3.w3",
+    "text": "head",
+    "cue": 89.57,
+    "pocketsphinx": 89.72,
+    "decision": "keep cue",
+    "why": "cue at the h onset; pocketsphinx marks the vowel"
+   },
+   {
+    "id": "s2.l3.w6",
+    "text": "pat.",
+    "cue": 94.33,
+    "pocketsphinx": 93.55,
+    "decision": "keep cue",
+    "why": "pocketsphinx mark is inside “gentle”; “pat” starts at the dip at 94.33 s"
+   },
+   {
+    "id": "s3.l1.w1",
+    "text": "closed",
+    "cue": 115.42,
+    "pocketsphinx": 115.61,
+    "decision": "keep cue",
+    "why": "cue at the k burst; pocketsphinx marks the vowel"
+   },
+   {
+    "id": "s3.l1.w2",
+    "text": "his",
+    "cue": 116.26,
+    "pocketsphinx": 116.41,
+    "decision": "keep cue",
+    "why": "cue at the h onset; pocketsphinx marks the vowel"
+   }
+  ]
+ },
+ "spotChecks": [
+  "Verse 1 0–29 s",
+  "Chorus 63–80 s",
+  "Quiet ending 97–124 s",
+  "held note “Goodnight,” 74.4–76.7 s",
+  "instrumental 95.9–107.5 s (no word)"
+ ],
+ "listenedBy": null
+}

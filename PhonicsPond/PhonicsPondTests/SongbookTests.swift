@@ -36,8 +36,7 @@ final class SongbookTests: XCTestCase {
         Pat closed his eyes. \u{201C}Goodnight, goodnight.\u{201D}
         """
         XCTAssertEqual(song.lines.joined(separator: "\n"), expected, "lyrics are shown exactly as sung")
-        XCTAssertNil(song.timings, "no ear-checked timings yet, so nothing is highlighted")
-        XCTAssertFalse(song.hasLineTimings)
+        XCTAssertEqual(song.timing, "song_l1_golden_drop.timing.json", "word timing for this exact take")
     }
 
     func testEveryBookHasOneSongAndOnlyBookOneIsReady() {
@@ -193,20 +192,5 @@ final class SongbookTests: XCTestCase {
         _ = playback.play()
         XCTAssertEqual(playback.finished(), [.holdMusic(false)])
         XCTAssertEqual(playback.phase, .stopped)
-    }
-
-    func testLinesHighlightOnlyWithCheckedTimings() {
-        func song(_ timings: [Double]?) -> Song {
-            Song(id: "t", book: 1, title: "T", status: .ready, audio: "a", picture: "p",
-                 sections: [SongSection(label: "V", lines: ["one", "two", "three"])], timings: timings, credit: nil)
-        }
-        XCTAssertNil(song(nil).lineIndex(at: 5))
-        XCTAssertNil(song([1, 2]).lineIndex(at: 5), "a timing per line is required")
-        XCTAssertNil(song([1, 3, 2]).lineIndex(at: 5), "timings must run forward")
-        let timed = song([1, 4, 9])
-        XCTAssertNil(timed.lineIndex(at: 0.5))
-        XCTAssertEqual(timed.lineIndex(at: 1), 0)
-        XCTAssertEqual(timed.lineIndex(at: 5), 1)
-        XCTAssertEqual(timed.lineIndex(at: 60), 2)
     }
 }

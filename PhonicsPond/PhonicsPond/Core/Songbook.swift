@@ -24,25 +24,13 @@ struct Song: Codable, Equatable, Identifiable {
     let audio: String?
     let picture: String
     let sections: [SongSection]
-    /// Start time of each lyric line. Only set once checked by ear; otherwise lyrics scroll by hand.
-    let timings: [Double]?
+    /// Word timing file for this recording (`<audio>.timing.json`), or nil: lyrics scroll by hand.
+    let timing: String?
     let credit: String?
 
     var lines: [String] { sections.flatMap(\.lines) }
     var isBonus: Bool { book == nil }
     var isReady: Bool { status == .ready && audio != nil }
-
-    /// Line highlighting is used only with one checked start time per line, in order.
-    var hasLineTimings: Bool {
-        guard let timings, timings.count == lines.count, !timings.isEmpty else { return false }
-        return zip(timings, timings.dropFirst()).allSatisfy { $0 < $1 }
-    }
-
-    /// The line being sung at `time`, when trustworthy timings exist.
-    func lineIndex(at time: TimeInterval) -> Int? {
-        guard hasLineTimings, let timings, time >= timings[0] else { return nil }
-        return timings.lastIndex { $0 <= time }
-    }
 }
 
 struct Songbook: Codable, Equatable {
@@ -70,6 +58,7 @@ struct Songbook: Codable, Equatable {
 /// - A spoken clip (a word, its sounds, a prompt) stops the song.
 /// - Turning the page, leaving the book or the app going to the background stops the song and
 ///   returns it to 0:00.
+/// - Words are highlighted only while playing or paused (never when stopped or finished).
 struct SongPlayback: Equatable {
     enum Phase: Equatable { case stopped, playing, paused }
 
@@ -77,6 +66,7 @@ struct SongPlayback: Equatable {
         case stopSpeech
         case holdMusic(Bool)
         case startAudio(at: TimeInterval)
+        case seekAudio(to: TimeInterval)
         case pauseAudio
         case stopAudio
     }
@@ -85,6 +75,8 @@ struct SongPlayback: Equatable {
     private(set) var position: TimeInterval = 0
 
     var isPlaying: Bool { phase == .playing }
+    /// Whether the current word is shown: while playing, and frozen while paused.
+    var showsWord: Bool { phase != .stopped }
 
     mutating func play() -> [Command] {
         guard phase != .playing else { return [] }
@@ -97,6 +89,14 @@ struct SongPlayback: Equatable {
         phase = .paused
         position = max(0, time)
         return [.pauseAudio, .holdMusic(false)]
+    }
+
+    /// Jump to `time`. Playing keeps playing from there; paused or stopped becomes paused there, so
+    /// the word at that point shows and Play continues from it.
+    mutating func seek(to time: TimeInterval) -> [Command] {
+        position = max(0, time)
+        if phase == .stopped { phase = .paused }
+        return [.seekAudio(to: position)]
     }
 
     /// Back to the beginning and sing from there.

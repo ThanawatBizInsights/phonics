@@ -3,19 +3,28 @@ import UIKit
 
 // MARK: - Sing-along (first page of every book, and bonus songs)
 
-/// The illustrated sing-along: picture and title on the left; Play/Pause and Restart right above the
-/// exact sung lyrics on the right. It always appears stopped at 0:00. The lyrics scroll by hand; a
-/// line is highlighted only when the song has checked line timings (`Song.hasLineTimings`).
+/// The illustrated sing-along: picture and title on the left; Play/Pause, Restart and the progress bar
+/// right above the exact sung lyrics on the right. It always appears stopped at 0:00.
+///
+/// With word timing for the bundled recording (`SongTiming`), the word being sung gets a soft golden
+/// background, read from the audio player's own position; the lyrics panel (only) scrolls gently to keep
+/// the line in view. Every word keeps the same padding whether highlighted or not, so nothing reflows.
+/// Without timing the lyrics are shown in full and scrolled by hand.
 struct SingAlongPanel: View {
     @Environment(AppModel.self) private var app
     @Environment(\.u) private var u
     @Environment(\.dynamicTypeSize) private var dynamicType
+    @Environment(\.reducedStoryMotion) private var reducedMotion
     let song: Song
     var width: CGFloat = 1150
     var height: CGFloat = 600
 
     private var player: SongPlayer { app.song }
     private var playable: Bool { song.isReady && player.isAvailable(song.audio) }
+    private var timing: SongTiming? {
+        guard playable, case .ready(let timing) = app.timing(for: song) else { return nil }
+        return timing
+    }
 
     var body: some View {
         HStack(alignment: .top, spacing: u(26)) {
@@ -64,15 +73,41 @@ struct SingAlongPanel: View {
                     .accessibilityIdentifier("song.time")
             }
             .alignedRow()
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Palette.lavender)
-                    Capsule().fill(Palette.blue).frame(width: geo.size.width * player.progress)
-                }
-            }
-            .frame(height: u(10))
-            .accessibilityHidden(true)
+            progressBar
         }
+    }
+
+    /// Drag or tap to move through the song; VoiceOver adjusts it in 5-second steps.
+    private var progressBar: some View {
+        GeometryReader { geo in
+            let knob = u(26)
+            ZStack(alignment: .leading) {
+                Capsule().fill(Palette.lavender).frame(height: u(12))
+                Capsule().fill(Palette.blue).frame(width: max(u(12), geo.size.width * player.progress), height: u(12))
+                Circle().fill(Palette.blue)
+                    .overlay(Circle().stroke(Color.white, lineWidth: u(3)))
+                    .frame(width: knob, height: knob)
+                    .offset(x: (geo.size.width - knob) * player.progress)
+            }
+            .frame(maxHeight: .infinity)
+            .contentShape(Rectangle())
+            .gesture(DragGesture(minimumDistance: 0).onChanged { drag in
+                let fraction = min(1, max(0, drag.location.x / max(1, geo.size.width)))
+                player.seek(to: fraction * player.duration)
+            })
+        }
+        .frame(height: u(34))
+        .accessibilityElement()
+        .accessibilityLabel("Song position")
+        .accessibilityValue("\(Self.spoken(player.currentTime)) of \(Self.spoken(player.duration))")
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: player.seek(to: player.position + 5)
+            case .decrement: player.seek(to: player.position - 5)
+            @unknown default: break
+            }
+        }
+        .accessibilityIdentifier("song.progress")
     }
 
     private var comingSoon: some View {
@@ -84,41 +119,78 @@ struct SingAlongPanel: View {
             .accessibilityIdentifier("song.comingSoon")
     }
 
+    private static let topID = "lyrics.top"
+
     private var lyrics: some View {
-        let current = song.lineIndex(at: player.currentTime)
-        let firstLine = song.sections.indices.map { i in song.sections[..<i].reduce(0) { $0 + $1.lines.count } }
-        return ScrollView(.vertical, showsIndicators: true) {
-            VStack(alignment: .leading, spacing: u(18)) {
-                if song.sections.isEmpty {
-                    Text("This book’s new song is still being made. You can still learn the words and read the story.")
-                        .font(Typeface.child(u(30)))
-                        .foregroundStyle(Palette.inkSoft)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                ForEach(Array(song.sections.enumerated()), id: \.offset) { sectionIndex, section in
-                    VStack(alignment: .leading, spacing: u(6)) {
-                        Text(section.label)
-                            .font(.system(size: u(17), weight: .bold, design: .rounded))
-                            .foregroundStyle(Palette.inkSoft)
-                            .padding(.horizontal, u(12)).padding(.vertical, u(3))
-                            .background(Capsule().fill(Palette.lavender))
-                        ForEach(Array(section.lines.enumerated()), id: \.offset) { lineIndex, line in
-                            Text(line)
-                                .font(.custom("Andika-Bold", fixedSize: u(34) * ControlMetrics.textScale(dynamicType)))
-                                .foregroundStyle(Palette.ink)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .padding(.horizontal, u(8))
-                                .background(RoundedRectangle(cornerRadius: u(10))
-                                    .fill(current == firstLine[sectionIndex] + lineIndex ? Palette.butter : Color.clear))
+        let timing = self.timing
+        return ScrollViewReader { proxy in
+            ScrollView(.vertical, showsIndicators: true) {
+                // Redrawn up to 30 times a second while playing; frozen (paused schedule) while paused.
+                TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !player.isPlaying)) { _ in
+                    // Reading these makes a seek or stop redraw the lyrics even while paused.
+                    let _ = (player.currentTime, player.seekCount, player.showsWord)
+                    let now = player.position
+                    let active = player.showsWord ? timing?.cue(at: now) : nil
+                    let line = player.showsWord ? timing?.scrollLine(at: now) : nil
+                    lyricsText(active: active)
+                        .onChange(of: line) { _, newLine in
+                            guard let newLine else { return }
+                            withAnimation(reducedMotion ? nil : .easeInOut(duration: 0.6)) {
+                                proxy.scrollTo(newLine, anchor: UnitPoint(x: 0, y: 0.2))
+                            }
                         }
-                    }
-                    .accessibilityElement(children: .combine)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.vertical, u(6))
+            .onChange(of: player.restartCount) { _, _ in
+                withAnimation(reducedMotion ? nil : .easeInOut(duration: 0.6)) {
+                    proxy.scrollTo(Self.topID, anchor: .top)
+                }
+            }
         }
         .accessibilityIdentifier("song.lyrics")
+    }
+
+    private func lyricsText(active: WordCue?) -> some View {
+        let size = u(34) * ControlMetrics.textScale(dynamicType)
+        return VStack(alignment: .leading, spacing: u(18)) {
+            Color.clear.frame(height: 0).id(Self.topID)
+            if song.sections.isEmpty {
+                Text("This book’s new song is still being made. You can still learn the words and read the story.")
+                    .font(Typeface.child(u(30)))
+                    .foregroundStyle(Palette.inkSoft)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            ForEach(Array(song.sections.enumerated()), id: \.offset) { sectionIndex, section in
+                VStack(alignment: .leading, spacing: u(6)) {
+                    Text(section.label)
+                        .font(.system(size: u(17), weight: .bold, design: .rounded))
+                        .foregroundStyle(Palette.inkSoft)
+                        .padding(.horizontal, u(12)).padding(.vertical, u(3))
+                        .background(Capsule().fill(Palette.lavender))
+                    ForEach(Array(section.lines.enumerated()), id: \.offset) { lineIndex, line in
+                        lyricLine(line, section: sectionIndex, line: lineIndex, active: active, size: size)
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, u(6))
+    }
+
+    private func lyricLine(_ text: String, section: Int, line: Int, active: WordCue?, size: CGFloat) -> some View {
+        let lineID = SongTiming.lineID(section: section, line: line)
+        let singing = active?.lineID == lineID ? active : nil
+        return WordFlowLayout(spacing: u(2), lineSpacing: u(4)) {
+            ForEach(Array(SongTiming.tokens(of: text).enumerated()), id: \.offset) { wordIndex, token in
+                LyricWord(text: token, size: size,
+                          active: singing?.id == SongTiming.wordID(section: section, line: line, word: wordIndex))
+            }
+        }
+        .id(lineID)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(text)
+        .accessibilityValue(singing.map { "singing \($0.text)" } ?? "")
+        .accessibilityIdentifier("song.line.\(lineID)")
     }
 
     static func clock(_ t: TimeInterval) -> String {
@@ -245,5 +317,73 @@ struct BonusSongView: View {
             }
         }
         .frame(width: u(CanvasSize.width), height: u(CanvasSize.height))
+    }
+}
+
+// MARK: - Word-by-word lyrics
+
+/// One sung word. Its padding never changes, only the background, so the highlight can't make the
+/// line jump or reflow.
+struct LyricWord: View {
+    @Environment(\.u) private var u
+    let text: String
+    let size: CGFloat
+    let active: Bool
+
+    var body: some View {
+        Text(text)
+            .font(.custom("Andika-Bold", fixedSize: size))
+            .foregroundStyle(Palette.ink)
+            .padding(.horizontal, u(5))
+            .padding(.vertical, u(2))
+            .background(
+                RoundedRectangle(cornerRadius: u(10), style: .continuous)
+                    .fill(active ? Palette.butter : Color.clear)
+                    .overlay(RoundedRectangle(cornerRadius: u(10), style: .continuous)
+                        .strokeBorder(active ? Palette.butterDeep : Color.clear, lineWidth: u(2)))
+            )
+    }
+}
+
+/// Lays words out left to right and wraps like text. Sizes come from the words themselves, which
+/// don't change when highlighted, so the layout is stable while the song plays.
+struct WordFlowLayout: Layout {
+    var spacing: CGFloat
+    var lineSpacing: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let rows = arrange(width: proposal.width ?? .infinity, subviews: subviews)
+        let height = rows.last.map { $0.y + $0.height } ?? 0
+        let width = proposal.width ?? rows.map(\.width).max() ?? 0
+        return CGSize(width: width, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        for row in arrange(width: bounds.width, subviews: subviews) {
+            for (index, x) in row.items {
+                subviews[index].place(at: CGPoint(x: bounds.minX + x, y: bounds.minY + row.y),
+                                      proposal: .unspecified)
+            }
+        }
+    }
+
+    private struct Row { var items: [(Int, CGFloat)] = []; var y: CGFloat = 0; var width: CGFloat = 0; var height: CGFloat = 0 }
+
+    private func arrange(width: CGFloat, subviews: Subviews) -> [Row] {
+        var rows: [Row] = [Row()]
+        var x: CGFloat = 0
+        for (index, view) in subviews.enumerated() {
+            let size = view.sizeThatFits(.unspecified)
+            if x > 0, x + size.width > width {
+                let last = rows[rows.count - 1]
+                rows.append(Row(y: last.y + last.height + lineSpacing))
+                x = 0
+            }
+            rows[rows.count - 1].items.append((index, x))
+            rows[rows.count - 1].height = max(rows[rows.count - 1].height, size.height)
+            rows[rows.count - 1].width = x + size.width
+            x += size.width + spacing
+        }
+        return rows
     }
 }

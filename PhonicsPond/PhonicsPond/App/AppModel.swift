@@ -38,6 +38,7 @@ final class AppModel {
     let phonicsCatalog: PhonicsCatalog
     /// Content problems found at launch (shown in the grown-up area; should be empty).
     let contentIssues: [EligibilityIssue]
+    private let bundle: Bundle
 
     init(store: ProgressStore = ProgressStore(), bundle: Bundle = .main) {
         do {
@@ -50,6 +51,7 @@ final class AppModel {
             fatalError("Phonics Pond content failed to load: \(error)")
         }
         self.store = store
+        self.bundle = bundle
         #if DEBUG
         // UI tests start from a clean device state.
         if ProcessInfo.processInfo.arguments.contains("-uiTestReset") { store.reset() }
@@ -172,6 +174,16 @@ final class AppModel {
 
     /// The song for a sing-along page, if any.
     func song(for page: StoryPage) -> Song? { page.song.flatMap { songbook.song(id: $0) } }
+
+    @ObservationIgnored private var timingCache: [String: SongTiming.LoadResult] = [:]
+
+    /// The song's word timing, checked once per launch against the bundled recording (SHA-256).
+    func timing(for song: Song) -> SongTiming.LoadResult {
+        if let cached = timingCache[song.id] { return cached }
+        let result = SongTiming.load(for: song, bundle: bundle, audioURL: { id in self.song.url(for: id) })
+        timingCache[song.id] = result
+        return result
+    }
 
     func setMusic(_ on: Bool) {
         store.update { $0.settings.musicOn = on }
