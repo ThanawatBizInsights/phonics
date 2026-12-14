@@ -7,6 +7,29 @@ enum PageMode: String, Codable {
     case tryReading
     /// The narrator reads the line; the chips are the independent targets.
     case readTogether
+    /// The book's illustrated bedtime song (always the first page). Lyrics come from songbook.json.
+    case singAlong
+    /// One "Learn the words" card: picture, word, simple meaning, short example.
+    case wordCard
+}
+
+/// A vocabulary card shown after the sing-along.
+struct WordCard: Codable, Equatable {
+    let word: String
+    let meaning: String
+    let example: String
+    let picture: String
+    let wordAudio: String
+    /// Sound-by-sound model ("/s/ /æ/ /p/ → sap"), if one is planned for this word.
+    let soundsAudio: String?
+    /// The sounds shown on the card, e.g. ["s", "æ", "p"].
+    let sounds: [String]?
+
+    /// "/s/ /æ/ /p/ → sap"
+    var soundsLine: String? {
+        guard let sounds, !sounds.isEmpty else { return nil }
+        return sounds.map { "/\($0)/" }.joined(separator: " ") + " → " + word
+    }
 }
 
 /// One character or prop drawn on a story page, feet on the ground line.
@@ -31,6 +54,13 @@ struct StoryPage: Codable, Equatable, Identifiable {
     let hearSounds: String?
     let required: Bool
     let sunset: Bool
+    /// Sing-along pages: the song's ID in songbook.json.
+    var song: String? = nil
+    /// Word-card pages: the card.
+    var card: WordCard? = nil
+
+    /// Pages with a spoken story line ("Read to me").
+    var hasNarration: Bool { mode == .tryReading || mode == .readTogether }
 }
 
 enum BookStatus: String, Codable {

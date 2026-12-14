@@ -28,6 +28,10 @@ REVIEW = {
   "word_sock": (READY, "Take 1. Final /k/ release -22.2 dB"),
   "word_pen": (READY, "Take 1. Voiced vowel F1 419 / F2 2011 Hz (/ɛ/ range); nasal ending"),
   "word_pot": (READY, "Take 1. Final /t/ release -32.5 dB after 80 ms closure"),
+  "word_sap": (READY, "Take 1 of 1 (\"sap.\"). /æ/ F1 865 / F2 3019 Hz; /p/ release -17.6 dB re vowel. After the /p/ closure a 60 ms lip pop below 150 Hz, no vowel energy (300–2000 Hz is 50 dB under the vowel): no added \"uh\""),
+  "blend_s_a_p": (HUMAN, "Candidate cut from the word_sap take kept out (docs/audio-review/spoken/blend_s_a_p_CANDIDATE.wav): its /p/ is only a sub-150 Hz lip pop with no audible aspiration, and its /s/ is about 28 dB under the vowel. Not a clear /s/ /æ/ /p/ model"),
+  "song_l1_golden_drop": ("Ready – provisional; needs your listening sign-off",
+                          "Full take of vocal-style A (warm adult female). ElevenLabs Music v2.5, custom lyrics, 135 s render. Scribe transcript matches all 90 lyric words in order; sap, sat and pat recognised; no spoken intro. Loudness-normalised to -16 LUFS, AAC 128 kb/s. Chosen from three vocal-style demos by measurements only (not by ear): see docs/audio-review/song-book1/scores.md"),
   "effect_soft_chime": ("Ready – generated tone (not speech)", "Synthesised in tools; peak -14 dBFS"),
   "music_pond_loop": ("Ready – loop auto-checked; needs your listening sign-off",
                       "ElevenLabs Music v2.5, instrumental mode (lyrics_type instrumental, 50 s render). Loop point 42.035 s (before the source's fade-out at ~48 s), 2 s equal-power crossfade into the head, length a multiple of 64 samples; -23 LUFS; seam step 0.0174 vs body 0.0177 (no click). 16-bit WAV so it loops gaplessly. Seam preview: docs/audio-review/music_loop_seam_preview.wav. Take 1 (auto lyrics mode) kept for comparison only."),
@@ -81,6 +85,11 @@ ROWS = [
   "Tap the pot picture",
   "General American /pɑt/. Final t released. Spoken only.", "wd_pot"),
 
+ ("2 Whole words", "word_sap", "sap", "whole word",
+  "Book 1 word card sap; Phonics s and p examples",
+  "Hear sap button on the card; example word speaker",
+  "Natural /sæp/ with the short a of cat. Final p released: short, no added \"uh\".", ""),
+
  ("3 Blending help", "blend_s_a_t", "s … a … t", "segmented model",
   "P1 oral blend; P3 Word Builder; P2/P5 read words (sat)",
   "\"hear the sounds\" button; after a misplaced-tile hint; help taps 1–2. Separate from \"hear the word\"",
@@ -89,6 +98,11 @@ ROWS = [
   "P1 oral blend; P3 Word Builder change step; P5 read words (pat)",
   "\"hear the sounds\" button; after a misplaced-tile hint; help taps 1–2. Separate from \"hear the word\"",
   "Same pacing as blend_s_a_t. /p/ and /t/ short and crisp even in this slow model.", "seg_pat"),
+
+ ("3 Blending help", "blend_s_a_p", "/s/ /æ/ /p/ → sap", "segmented model",
+  "Book 1 word card sap",
+  "Hear the sounds button on the card. Separate from Hear sap",
+  "Three pure sounds with even gaps of about 0.6 s, then the whole word. /s/ held; /æ/ short; /p/ short and crisp with no \"uh\".", ""),
 
  ("4 Instructions and feedback", "prompt_tap_to_start", "Tap to start.", "instruction", "Home",
   "1 s after Home opens (first visit or no page in progress); once more after 10 s idle; replay", "Warm and clear.", "nar_home_tap_start"),
@@ -156,6 +170,10 @@ ROWS = [
   "Read to me button", "", ""),
  ("6 Story narration (voice on hold)", "story_l1_p5", "Pat sat. The puppy stayed beside him.", "story line", "Storybook Level 1 page 5",
   "Read to me button", "", ""),
+ ("8 Sing-along songs", "song_l1_golden_drop", "Pat and the Golden Drop (Verse 1, Verse 2, Chorus, Quiet ending; lyrics in songbook.json)", "song",
+  "Book 1 page 1 (sing-along)",
+  "Play / Pause / Restart beside the lyrics. Opens paused at 0:00; stops on turning the page, leaving the book or going to the background; a spoken clip stops it; background music pauses while it plays",
+  "General American English. Slow lullaby about 72 BPM, close clear lead vocal. sap sung with the short a of cat. Exact lyrics, no spoken intro.", ""),
  ("7 Background music", "music_pond_loop", "Original instrumental loop: felt piano, pizzicato strings, marimba, ~80 BPM", "music", "Whole app (one player)",
   "Starts on launch if Music is on; continues across screens; pauses in background; ducks under teaching audio",
   "Instrumental only. Low under story and phonics screens.", ""),
@@ -167,15 +185,15 @@ def main():
         w.writerow(["batch", "audio_id", "filename", "line_or_sound", "clip_type", "screen",
                     "playback_trigger", "pronunciation_notes", "status", "source", "review_notes", "replaces_design_ids"])
         for b, i, line, t, screen, trig, notes, rep in ROWS:
-            accent = "General American. " if not i.startswith(("effect", "music")) else ""
+            accent = "General American. " if not i.startswith(("effect", "music", "song")) else ""
             if i.startswith("story_"):
                 status, review = ("To record", "Voice on hold: record after the narrator voice is chosen")
             else:
                 status, review = REVIEW.get(i, (READY, "Take 1. Exact line; passes level and timing checks"))
             source = ("" if status in (HUMAN, "To record") else
                       "tools (generated tone)" if i.startswith("effect") else
-                      "ElevenLabs Music (eleven_music_v2_5)" if i.startswith("music") else VOICE)
-            ext = "wav"
+                      "ElevenLabs Music (eleven_music_v2_5)" if i.startswith(("music", "song")) else VOICE)
+            ext = "m4a" if i.startswith("song") else "wav"
             w.writerow([b, i, f"{i}.{ext}", line, t, screen, trig, (accent + notes).strip(), status, source, review, rep])
     print("wrote", os.path.relpath(OUT, ROOT), len(ROWS), "clips")
 

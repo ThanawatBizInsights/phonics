@@ -1,6 +1,7 @@
 import XCTest
 
-/// v1.1 end-to-end flows on an iPad simulator (landscape).
+/// End-to-end flows on an iPad simulator (landscape).
+/// v1.3: Book 1 is Page 1 the sing-along, Pages 2–4 the word cards (sap, sat, pat), Pages 5–9 the story.
 /// Narration and phoneme recordings are on hold: every flow must complete without them.
 final class StorybookFlowUITests: XCTestCase {
     private var app: XCUIApplication!
@@ -26,17 +27,40 @@ final class StorybookFlowUITests: XCTestCase {
 
     private func pageChip() -> String { el("story.pageChip").label }
 
+    /// Book 1: sing-along + 3 word cards + 5 story pages.
+    private let pages = 9
+    private let firstStoryPage = 5
+
+    /// Finishes the open page ("Learn the words" on the sing-along, "Next page" elsewhere).
+    private func finishOpenPage(file: StaticString = #filePath, line: UInt = #line) {
+        let learn = el("song.learnWords")
+        tapWhenReady(learn.waitForExistence(timeout: 2) ? "song.learnWords" : "story.next", file: file, line: line)
+    }
+
+    /// Finishes the open page and accepts its small trophy.
+    private func advance(file: StaticString = #filePath, line: UInt = #line) {
+        finishOpenPage(file: file, line: line)
+        tapWhenReady("trophy.nextPage", file: file, line: line)
+    }
+
+    /// Opens Level 1 from Home and moves past the song and the word cards to the first story page.
+    private func openToStory() {
+        tapWhenReady("home.storybook")
+        tapWhenReady("cover.l1")
+        for _ in 1..<firstStoryPage { advance() }
+        XCTAssertEqual(pageChip(), "Level 1 · Page \(firstStoryPage) of \(pages)")
+    }
+
     /// Opens Level 1 from Home and reads every page, accepting each small trophy.
     private func readLevelOne() {
         tapWhenReady("home.storybook")
         tapWhenReady("cover.l1")
-        for n in 1...4 {
+        for n in 1..<pages {
             XCTAssertTrue(el("story.pageChip").waitForExistence(timeout: 5))
-            XCTAssertEqual(pageChip(), "Level 1 · Page \(n) of 5")
-            tapWhenReady("story.next")
-            tapWhenReady("trophy.nextPage")
+            XCTAssertEqual(pageChip(), "Level 1 · Page \(n) of \(pages)")
+            advance()
         }
-        XCTAssertEqual(pageChip(), "Level 1 · Page 5 of 5")
+        XCTAssertEqual(pageChip(), "Level 1 · Page \(pages) of \(pages)")
         tapWhenReady("story.finish")
     }
 
@@ -72,6 +96,8 @@ final class StorybookFlowUITests: XCTestCase {
         XCTAssertTrue(el("cover.l1").isEnabled, "Level 1 opens on first launch")
         XCTAssertFalse(el("cover.l2").isEnabled, "later levels stay locked")
         XCTAssertTrue(el("cover.l2").label.contains("coming soon"))
+        XCTAssertTrue(el("cover.l2").label.contains("new song coming soon"), "Books 2–12 wait for their songs")
+        XCTAssertFalse(el("cover.l1").label.contains("new song coming soon"), "Book 1's song is ready")
         app.buttons["Next shelf"].tap()
         for level in 7...12 { XCTAssertTrue(el("cover.l\(level)").waitForExistence(timeout: 5), "cover \(level)") }
         app.buttons["Previous shelf"].tap()
@@ -85,44 +111,41 @@ final class StorybookFlowUITests: XCTestCase {
         tapWhenReady("home.storybook")
         XCTAssertTrue(el("cover.l1").label.hasSuffix("Open book"))
         tapWhenReady("cover.l1")
-        XCTAssertEqual(el("story.line").label, "Pat sat.")
-        tapWhenReady("story.next")
-        tapWhenReady("trophy.nextPage")
-        XCTAssertEqual(el("story.line").label, "Tap, tap!")
-        tapWhenReady("story.next")
-        tapWhenReady("trophy.nextPage")
-        XCTAssertEqual(pageChip(), "Level 1 · Page 3 of 5")
+        XCTAssertTrue(el("song.title").waitForExistence(timeout: 5), "Page 1 is the sing-along")
+        advance()
+        XCTAssertEqual(el("card.word").label, "word sap")
+        advance()
+        XCTAssertEqual(el("card.word").label, "word sat")
+        XCTAssertEqual(pageChip(), "Level 1 · Page 3 of \(pages)")
 
-        // Leave the book and open it again: Page 1.
+        // Leave the book and open it again: Page 1, the sing-along.
         tapWhenReady("story.back")
         tapWhenReady("cover.l1")
-        XCTAssertEqual(pageChip(), "Level 1 · Page 1 of 5")
+        XCTAssertEqual(pageChip(), "Level 1 · Page 1 of \(pages)")
+        XCTAssertTrue(el("song.title").exists)
 
         // After a relaunch too; earned trophies are kept.
         app.terminate()
         launch(reset: false)
-        XCTAssertTrue(app.buttons["home.storybook"].label.contains("2 of 5 trophies"))
+        XCTAssertTrue(app.buttons["home.storybook"].label.contains("2 of \(pages) trophies"))
         tapWhenReady("home.storybook")
         tapWhenReady("cover.l1")
-        XCTAssertEqual(pageChip(), "Level 1 · Page 1 of 5")
-        tapWhenReady("story.next")   // already earned: turns the page, no trophy
+        XCTAssertEqual(pageChip(), "Level 1 · Page 1 of \(pages)")
+        tapWhenReady("song.learnWords")   // already earned: turns the page, no trophy
         XCTAssertFalse(el("trophy.nextPage").waitForExistence(timeout: 1.5), "a reread awards nothing")
-        XCTAssertEqual(pageChip(), "Level 1 · Page 2 of 5")
+        XCTAssertEqual(pageChip(), "Level 1 · Page 2 of \(pages)")
     }
 
     func testBriefBackgroundKeepsTheOpenPage() {
         launch()
         tapWhenReady("home.storybook")
         tapWhenReady("cover.l1")
-        for _ in 0..<2 {
-            tapWhenReady("story.next")
-            tapWhenReady("trophy.nextPage")
-        }
-        XCTAssertEqual(pageChip(), "Level 1 · Page 3 of 5")
+        for _ in 0..<2 { advance() }
+        XCTAssertEqual(pageChip(), "Level 1 · Page 3 of \(pages)")
         XCUIDevice.shared.press(.home)
         app.activate()
         XCTAssertTrue(el("story.pageChip").waitForExistence(timeout: 5))
-        XCTAssertEqual(pageChip(), "Level 1 · Page 3 of 5", "a short trip to the background keeps the page")
+        XCTAssertEqual(pageChip(), "Level 1 · Page 3 of \(pages)", "a short trip to the background keeps the page")
     }
 
     func testFinishStoryAwardsSmallThenBigTrophyOnce() {
@@ -138,11 +161,11 @@ final class StorybookFlowUITests: XCTestCase {
 
         // Read again: starts at Page 1; no page earns a second trophy; the big trophy shows again.
         tapWhenReady("cover.l1")
-        XCTAssertEqual(pageChip(), "Level 1 · Page 1 of 5", "a finished book opens at Page 1")
-        for n in 2...5 {
-            tapWhenReady("story.next")
+        XCTAssertEqual(pageChip(), "Level 1 · Page 1 of \(pages)", "a finished book opens at Page 1")
+        for n in 2...pages {
+            finishOpenPage()
             XCTAssertFalse(el("trophy.nextPage").exists, "no second small trophy")
-            XCTAssertEqual(pageChip(), "Level 1 · Page \(n) of 5")
+            XCTAssertEqual(pageChip(), "Level 1 · Page \(n) of \(pages)")
         }
         tapWhenReady("story.finish")
         XCTAssertFalse(el("trophy.seeBig").waitForExistence(timeout: 1.5), "no second small trophy")
@@ -151,7 +174,7 @@ final class StorybookFlowUITests: XCTestCase {
         app.buttons["Home"].tap()
         tapWhenReady("home.stickers")
         tapWhenReady("stickers.trophies")
-        XCTAssertEqual(el("trophies.l1").label, "Level 1: 5 of 5 page trophies, big trophy earned")
+        XCTAssertEqual(el("trophies.l1").label, "Level 1: \(pages) of \(pages) page trophies, big trophy earned")
 
         // Still there after a relaunch.
         app.terminate()
@@ -159,13 +182,19 @@ final class StorybookFlowUITests: XCTestCase {
         tapWhenReady("home.stickers")
         XCTAssertFalse(el("stickers.empty").waitForExistence(timeout: 1.5), "sticker practice stays open")
         tapWhenReady("stickers.trophies")
-        XCTAssertEqual(el("trophies.l1").label, "Level 1: 5 of 5 page trophies, big trophy earned")
+        XCTAssertEqual(el("trophies.l1").label, "Level 1: \(pages) of \(pages) page trophies, big trophy earned")
     }
 
     func testStoryWorksWithoutRecordings() {
         launch()
         tapWhenReady("home.storybook")
         tapWhenReady("cover.l1")
+        advance()
+        XCTAssertTrue(app.buttons["Hear sap"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Hear sap"].isEnabled, "the new word clip is bundled")
+        XCTAssertTrue(app.buttons["Hear the sounds. Audio coming later"].exists, "/s/ /æ/ /p/ needs a human recording")
+        XCTAssertFalse(app.buttons["Hear the sounds. Audio coming later"].isEnabled)
+        for _ in 0..<3 { advance() }
         let readToMe = app.buttons["Read to me. Audio coming later"]
         XCTAssertTrue(readToMe.waitForExistence(timeout: 5), "narration is on hold")
         XCTAssertFalse(readToMe.isEnabled)
@@ -179,11 +208,115 @@ final class StorybookFlowUITests: XCTestCase {
         launch()
         tapWhenReady("home.storybook")
         tapWhenReady("cover.l1")
+        let learn = el("song.learnWords")
+        XCTAssertTrue(learn.waitForExistence(timeout: 5))
+        learn.tap(); learn.tap(); learn.tap()
+        tapWhenReady("trophy.nextPage")
+        XCTAssertEqual(pageChip(), "Level 1 · Page 2 of \(pages)", "one page per finish")
         let next = el("story.next")
-        XCTAssertTrue(next.waitForExistence(timeout: 5))
         next.tap(); next.tap(); next.tap()
         tapWhenReady("trophy.nextPage")
-        XCTAssertEqual(pageChip(), "Level 1 · Page 2 of 5", "one page per finish")
+        XCTAssertEqual(pageChip(), "Level 1 · Page 3 of \(pages)", "one card per finish")
+    }
+
+    // MARK: Sing along (v1.3)
+
+    func testBookOpensOnThePausedSingAlong() {
+        launch()
+        tapWhenReady("home.storybook")
+        tapWhenReady("cover.l1")
+        XCTAssertTrue(el("song.title").waitForExistence(timeout: 5))
+        XCTAssertEqual(el("song.title").label, "Pat and the Golden Drop")
+        XCTAssertEqual(pageChip(), "Level 1 · Page 1 of \(pages)")
+        XCTAssertEqual(el("song.playPause").label, "Play", "never starts by itself")
+        XCTAssertTrue(el("song.time").label.hasPrefix("0 seconds of"), el("song.time").label)
+        XCTAssertFalse(app.buttons["Read to me"].exists, "no Read to me on the sing-along")
+
+        // The exact lyrics, in large text, scrolled by hand.
+        let lyrics = el("song.lyrics")
+        XCTAssertTrue(lyrics.exists)
+        XCTAssertTrue(app.staticTexts["Pat sat by the pond one night."].exists)
+        lyrics.swipeUp()
+        XCTAssertTrue(app.staticTexts["Pat closed his eyes. \u{201C}Goodnight, goodnight.\u{201D}"].waitForExistence(timeout: 3))
+    }
+
+    func testPlayPauseAndRestart() {
+        launch()
+        tapWhenReady("home.storybook")
+        tapWhenReady("cover.l1")
+        tapWhenReady("song.playPause")
+        XCTAssertEqual(el("song.playPause").label, "Pause")
+        XCTAssertTrue(el("song.time").waitForLabel(notPrefix: "0 seconds", timeout: 6), "the song plays offline")
+        tapWhenReady("song.playPause")
+        XCTAssertEqual(el("song.playPause").label, "Play")
+        let pausedAt = el("song.time").label
+        Thread.sleep(forTimeInterval: 1.5)
+        XCTAssertEqual(el("song.time").label, pausedAt, "Pause keeps the place")
+        tapWhenReady("song.restart")
+        XCTAssertEqual(el("song.playPause").label, "Pause", "Restart sings from the beginning")
+        XCTAssertTrue(el("song.time").label.hasPrefix("0 seconds") || el("song.time").label.hasPrefix("1 seconds"))
+    }
+
+    func testLeavingTheSongStopsItAndReopeningStartsAtZero() {
+        launch()
+        tapWhenReady("home.storybook")
+        tapWhenReady("cover.l1")
+        tapWhenReady("song.playPause")
+        XCTAssertTrue(el("song.time").waitForLabel(notPrefix: "0 seconds", timeout: 6))
+        tapWhenReady("story.back")
+        tapWhenReady("cover.l1")
+        XCTAssertEqual(el("song.playPause").label, "Play", "reopens paused")
+        XCTAssertTrue(el("song.time").label.hasPrefix("0 seconds of"), "back at the start")
+
+        // The app going to the background stops the song too.
+        tapWhenReady("song.playPause")
+        XCUIDevice.shared.press(.home)
+        app.activate()
+        XCTAssertTrue(el("song.playPause").waitForExistence(timeout: 5))
+        XCTAssertEqual(el("song.playPause").label, "Play")
+        XCTAssertTrue(el("song.time").label.hasPrefix("0 seconds of"))
+    }
+
+    func testLearnTheWordsStopsTheSongAndOpensTheSapCard() {
+        launch()
+        tapWhenReady("home.storybook")
+        tapWhenReady("cover.l1")
+        tapWhenReady("song.playPause")
+        tapWhenReady("song.learnWords")
+        XCTAssertEqual(el("trophy.nextPage").label, "Learn the words")
+        tapWhenReady("trophy.nextPage")
+        XCTAssertFalse(el("song.playPause").exists, "the song page is gone and its song stopped")
+        XCTAssertEqual(el("card.word").label, "word sap")
+        XCTAssertEqual(el("card.meaning").label, "Liquid that moves through a plant or tree.")
+        XCTAssertEqual(el("card.example").label, "Example: Pat saw a drop of sap.")
+        XCTAssertEqual(el("card.count").label, "Word 1 of 3")
+        XCTAssertTrue(el("card.soundsLine").exists)
+        XCTAssertTrue(app.buttons["Hear sap"].isEnabled)
+        app.buttons["Hear sap"].tap()
+
+        advance()
+        XCTAssertEqual(el("card.word").label, "word sat")
+        XCTAssertEqual(el("card.example").label, "Example: Pat sat by the pond.")
+        advance()
+        XCTAssertEqual(el("card.word").label, "word pat")
+        XCTAssertEqual(el("card.example").label, "Example: Mama gave Pat a gentle pat.")
+        advance()
+        XCTAssertTrue(el("story.line").waitForExistence(timeout: 5), "then the story")
+        XCTAssertEqual(el("story.line").label, "Pat sat.")
+    }
+
+    func testBonusSingAlongIsComingSoonOutsideTheLevels() {
+        launch()
+        tapWhenReady("home.storybook")
+        tapWhenReady("shelf.bonusSong")
+        XCTAssertTrue(el("song.title").waitForExistence(timeout: 5))
+        XCTAssertEqual(el("song.title").label, "Where the Lanterns Lead")
+        XCTAssertTrue(el("song.comingSoon").exists)
+        XCTAssertFalse(el("song.playPause").exists, "nothing to play yet")
+        XCTAssertFalse(el("story.pageChip").exists, "not a numbered book")
+        tapWhenReady("bonus.back")
+        XCTAssertTrue(el("cover.l1").waitForExistence(timeout: 5))
+        XCTAssertFalse(el("cover.l2").isEnabled, "the bonus never unlocks a level")
     }
 
     // MARK: Stickers
@@ -200,13 +333,14 @@ final class StorybookFlowUITests: XCTestCase {
         tapWhenReady("stickers.randomWord")
         let card = el("stickers.card")
         XCTAssertTrue(card.waitForExistence(timeout: 3))
-        XCTAssertTrue(["sat", "tap", "pat", "at"].contains(card.label), card.label)
+        let words = ["sat", "tap", "pat", "at", "sap"]
+        XCTAssertTrue(words.contains(card.label), card.label)
         var seen: Set<String> = [card.label]
-        for _ in 0..<3 {
+        for _ in 1..<words.count {
             tapWhenReady("stickers.another")
             seen.insert(el("stickers.card").label)
         }
-        XCTAssertEqual(seen.count, 4, "no repeats until all four words are drawn")
+        XCTAssertEqual(seen.count, words.count, "no repeats until all five words are drawn")
 
         tapWhenReady("stickers.randomSound")
         XCTAssertTrue(["s", "a", "t", "p"].contains(el("stickers.card").label))
@@ -287,14 +421,21 @@ final class StorybookFlowUITests: XCTestCase {
         launch()
         tapWhenReady("home.storybook")
         tapWhenReady("cover.l1")
+        advance()
+        // Word cards: Previous page, "Word 1 of 3" and Next page on one row.
+        XCTAssertTrue(el("card.count").waitForExistence(timeout: 5))
+        XCTAssertEqual(el("card.count").label, "Word 1 of 3")
+        assertSameCentre([el("story.previous"), el("card.count"), el("story.next")])
+        assertSameCentre([app.buttons["Hear sap"], app.buttons["Hear the sounds. Audio coming later"]])
+        let cardPreviousX = el("story.previous").frame.minX, cardNextX = el("story.next").frame.maxX
+        for _ in 0..<3 { advance() }
         XCTAssertTrue(el("story.next").waitForExistence(timeout: 5))
         assertSameCentre([el("story.previous"), app.buttons["word sat"], el("story.next")])
         XCTAssertEqual(el("story.previous").frame.height, el("story.next").frame.height, accuracy: 1)
         let previousX = el("story.previous").frame.minX, nextX = el("story.next").frame.maxX
-        for _ in 0..<4 {
-            tapWhenReady("story.next")
-            tapWhenReady("trophy.nextPage")
-        }
+        XCTAssertEqual(previousX, cardPreviousX, accuracy: 2, "same edges as on the cards")
+        XCTAssertEqual(nextX, cardNextX, accuracy: 2)
+        for _ in firstStoryPage..<pages { advance() }
         // Last page: "Finish story" in the same place as "Next page", on the same row as the chips.
         let finish = el("story.finish")
         XCTAssertTrue(finish.waitForExistence(timeout: 5))
@@ -326,10 +467,12 @@ final class StorybookFlowUITests: XCTestCase {
         app.buttons["Home"].tap()
         tapWhenReady("home.storybook")
         tapWhenReady("cover.l1")
-        for _ in 0..<4 {
-            tapWhenReady("story.next")
-            tapWhenReady("trophy.nextPage")
-        }
+        let learn = el("song.learnWords")
+        XCTAssertTrue(learn.waitForExistence(timeout: 5))
+        XCTAssertTrue(window.contains(learn.frame), "Learn the words is not clipped")
+        XCTAssertTrue(window.contains(el("song.playPause").frame))
+        XCTAssertTrue(window.contains(el("song.restart").frame))
+        for _ in 1..<pages { advance() }
         let finish = el("story.finish")
         XCTAssertTrue(finish.waitForExistence(timeout: 5))
         XCTAssertTrue(finish.isHittable)
@@ -341,21 +484,27 @@ final class StorybookFlowUITests: XCTestCase {
 
     func testStoryCharactersWobbleUnlessReduceMotion() {
         launch()
-        tapWhenReady("home.storybook")
-        tapWhenReady("cover.l1")
+        openToStory()
         let pat = app.buttons["Pat sitting on a log"].firstMatch
         XCTAssertTrue(pat.waitForExistence(timeout: 5))
         XCTAssertEqual(pat.value as? String, "gently moving")
         pat.tap()   // a brief wobble; the page does not change
-        XCTAssertEqual(pageChip(), "Level 1 · Page 1 of 5")
+        XCTAssertEqual(pageChip(), "Level 1 · Page \(firstStoryPage) of \(pages)")
     }
 
     func testReduceMotionKeepsCharactersStill() {
         launch(extra: ["-reduceMotion"])
-        tapWhenReady("home.storybook")
-        tapWhenReady("cover.l1")
+        openToStory()
         let pat = app.buttons["Pat sitting on a log"].firstMatch
         XCTAssertTrue(pat.waitForExistence(timeout: 5))
         XCTAssertEqual(pat.value as? String, "still")
+    }
+}
+
+private extension XCUIElement {
+    /// Waits until the label no longer starts with `prefix` (e.g. the song clock leaving 0 seconds).
+    func waitForLabel(notPrefix prefix: String, timeout: TimeInterval) -> Bool {
+        let gone = NSPredicate(format: "NOT (label BEGINSWITH %@)", prefix)
+        return XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: gone, object: self)], timeout: timeout) == .completed
     }
 }

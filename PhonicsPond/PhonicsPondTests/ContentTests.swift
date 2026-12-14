@@ -19,15 +19,15 @@ final class ContentTests: XCTestCase {
         XCTAssertEqual(EligibilityValidator.validate(plan, against: curriculum), [])
     }
 
-    func testLevelOneReadingSetIsExactlySatTapPatAt() {
+    func testLevelOneReadingSetIsSatTapPatAtSap() {
         let reading = curriculum.level(1)!.words.filter { $0.role == .reading }.map(\.text)
-        XCTAssertEqual(reading, ["sat", "tap", "pat", "at"])
+        XCTAssertEqual(reading, ["sat", "tap", "pat", "at", "sap"])
         XCTAssertEqual(curriculum.level(1)!.graphemes.map(\.grapheme), ["s", "a", "t", "p"])
     }
 
     func testAsIsNotReadableInLevelOne() {
         XCTAssertFalse(curriculum.isReadable("as", at: 1), "s in 'as' is /z/")
-        XCTAssertFalse(curriculum.isReadable("sap", at: 1), "sap was removed from the Level 1 set")
+        XCTAssertTrue(curriculum.isReadable("sap", at: 1), "sap: s /s/, a /æ/, p /p/ (Book 1's new word)")
     }
 
     func testListeningWordsAreNotReadable() {

@@ -39,6 +39,7 @@ struct RootView: View {
         .onChange(of: scenePhase) { _, phase in
             // Leaving the foreground (or the app switcher) stops audio. Nothing auto-plays on return.
             if phase != .active {
+                app.song.stop()          // the sing-along goes back to 0:00, paused
                 app.audio.interrupt()
                 app.music.pause()
             } else {
@@ -80,6 +81,9 @@ struct RootView: View {
                 .id("lesson-\(app.lessonSession)")
         case .stickerBook:
             StickerBookView()
+        case .bonusSong(let id):
+            BonusSongView(songID: id)
+                .id("bonus-\(id)")
         }
     }
 }

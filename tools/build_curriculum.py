@@ -20,7 +20,7 @@ LEVELS = [
       graphemes=[("s","s","phoneme_s","s as in sat"),("a","æ","phoneme_short_a","short a as in sat"),
                  ("t","t","phoneme_t","t as in sat"),("p","p","phoneme_p","p as in pat")],
       tricky=[],
-      reading=["sat","tap","pat","at"],
+      reading=["sat","tap","pat","at","sap"],
       listening=["sock","pen","pot","spoon","soap","pillow"],
       sentences=[], focus="Final /t/ and /p/ are released and heard."),
  dict(level=2, title="i n m d", playable=False, characters=["Pip"],
@@ -99,11 +99,11 @@ OVERRIDES = {
   "legs": [("l","l"),("e","ɛ"),("g","g"),("s","z")],
 }
 
-PICTURES = {"sat":"pat_sitting_log","pat":"pat_patting","tap":"pat_tapping","at":None,
+PICTURES = {"sat":"pat_sitting_log","pat":"pat_patting","tap":"pat_tapping","at":None,"sap":"sap_golden_drop",
             "sock":"object_sock","pen":"object_pen","pot":"object_pot"}
-THAI = {"sat":"นั่ง (แล้ว)","tap":"แตะ, เคาะเบาๆ","pat":"ตบเบาๆ, ลูบ","at":"ที่",
+THAI = {"sat":"นั่ง (แล้ว)","sap":"ยางไม้","tap":"แตะ, เคาะเบาๆ","pat":"ตบเบาๆ, ลูบ","at":"ที่",
         "sock":"ถุงเท้า","pen":"ปากกา","pot":"หม้อ","spoon":"ช้อน","soap":"สบู่","pillow":"หมอน"}
-LEVEL1_AUDIO = {"sat","tap","pat","at","sock","pen","pot"}
+LEVEL1_AUDIO = {"sat","tap","pat","at","sap","sock","pen","pot"}
 
 def segment(word, inventory):
     graphs = sorted({g for g,_ in inventory}, key=len, reverse=True)

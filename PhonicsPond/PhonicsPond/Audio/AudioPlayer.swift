@@ -29,6 +29,8 @@ final class AudioPlayer: NSObject {
     @ObservationIgnored private var token = 0
     /// Told when teaching speech starts (true) and stops (false), so background music can duck.
     @ObservationIgnored var onSpeechChange: ((Bool) -> Void)?
+    /// Told just before a clip starts, so a sing-along song can stop first (they never overlap).
+    @ObservationIgnored var onWillPlay: (() -> Void)?
     @ObservationIgnored private var playRequestedAt = Date.distantPast
     @ObservationIgnored private var observers: [NSObjectProtocol] = []
     @ObservationIgnored private let bundle: Bundle
@@ -60,6 +62,7 @@ final class AudioPlayer: NSObject {
     /// `highlight` names the on-screen letter or word to light up while this clip plays.
     /// If the soft chime is still ringing, speech waits for it (max 1.2 s) so they never overlap.
     func play(_ id: String, highlight: String? = nil, then completion: (() -> Void)? = nil) {
+        onWillPlay?()
         stopSpeech()
         playRequestedAt = Date()
         token += 1

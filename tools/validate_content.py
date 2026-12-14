@@ -115,6 +115,10 @@ for page in plan["pages"]:
 
 # 2b. Storybooks and phonics examples
 books = json.load(open(os.path.join(APP, "Resources", "Content", "storybooks.json"), encoding="utf-8"))["books"]
+songbook = json.load(open(os.path.join(APP, "Resources", "Content", "songbook.json"), encoding="utf-8"))["songs"]
+songs_by_id = {s["id"]: s for s in songbook}
+asset_names = {d[:-9] for d in os.listdir(os.path.join(APP, "Resources", "Assets.xcassets")) if d.endswith(".imageset")}
+STORY_MODES = ("tryReading", "readTogether")
 ids = set()
 for b in books:
     lv = b["level"]
@@ -123,10 +127,27 @@ for b in books:
     req = [p for p in b["pages"] if p.get("required", True)]
     if len(req) < 5: problems.append(f"{b['id']}: only {len(req)} required pages (need 5+)")
     if "pip" in b.get("cast", []) and lv < 2: problems.append(f"{b['id']}: Pip before Level 2")
+    if not b["pages"] or b["pages"][0]["mode"] != "singAlong":
+        problems.append(f"{b['id']}: the sing-along must be the first page")
     for p in b["pages"]:
         if p["id"] in ids: problems.append(f"duplicate page id {p['id']}")
         ids.add(p["id"])
-        if not 1 <= len(p["chips"]) <= 3: problems.append(f"{p['id']}: needs 1–3 chips")
+        if p["mode"] == "singAlong":
+            s_ = songs_by_id.get(p.get("song"))
+            if not s_: problems.append(f"{p['id']}: song '{p.get('song')}' is not in songbook.json")
+            elif s_["book"] != lv: problems.append(f"{p['id']}: song {s_['id']} belongs to book {s_['book']}")
+            if p["chips"]: problems.append(f"{p['id']}: a sing-along page has no chips")
+            continue
+        if p["mode"] == "wordCard":
+            c = p.get("card") or {}
+            w_ = c.get("word", "")
+            if p["chips"] != [w_]: problems.append(f"{p['id']}: a word card's chip is its word")
+            if not re.search(r"\b%s\b" % re.escape(w_), c.get("example", "").lower()):
+                problems.append(f"{p['id']}: example must contain '{w_}'")
+            if not c.get("meaning"): problems.append(f"{p['id']}: card needs a meaning")
+            if c.get("picture") not in asset_names: problems.append(f"{p['id']}: card picture '{c.get('picture')}' missing")
+            if c.get("wordAudio") != f"word_{w_}": problems.append(f"{p['id']}: wordAudio should be word_{w_}")
+        if p["mode"] in STORY_MODES and not 1 <= len(p["chips"]) <= 3: problems.append(f"{p['id']}: needs 1–3 chips")
         for c in p["chips"]:
             if not readable(c, lv): problems.append(f"{p['id']}: chip '{c}' is not readable at Level {lv}")
         if p.get("hearSounds") and p["hearSounds"] not in p["chips"]:
@@ -134,7 +155,7 @@ for b in books:
         if p["mode"] == "tryReading":
             for tok in [t for t in re.split(r"[^a-z]+", (p["line"] or "").lower()) if t]:
                 if not readable(tok, lv): problems.append(f"{p['id']}: try-reading word '{tok}' is not taught at Level {lv}")
-        if b["status"] == "ready":
+        if b["status"] == "ready" and p["mode"] in STORY_MODES:
             if not p["line"]: problems.append(f"{p['id']}: ready book page has no line")
             if not p["layers"]: problems.append(f"{p['id']}: ready book page has no scene layers")
 phon = json.load(open(os.path.join(APP, "Resources", "Content", "phonics_examples.json"), encoding="utf-8"))["levels"]
@@ -146,9 +167,36 @@ for lvl in phon:
             wd = word(w, lvl["level"])
             if t["phoneme"] and wd and not any(g["grapheme"] == t["grapheme"] and g["phoneme"] == t["phoneme"] for g in wd["gpcs"]):
                 problems.append(f"phonics L{lvl['level']} {t['grapheme']}: '{w}' does not use {t['grapheme']} → /{t['phoneme']}/")
-if any(w in ("sap", "as") for t in phon[0]["tiles"] for w in t["examples"]):
-    problems.append("Level 1 phonics examples must not include sap or as")
-story_audio = [p["narration"] for b in books if b["level"] == 1 for p in b["pages"]]
+if any(w == "as" for t in phon[0]["tiles"] for w in t["examples"]):
+    problems.append("Level 1 phonics examples must not include as")
+
+# 2c. Songbook: one song per book (1–12), bonus songs outside the levels, exact lyrics for ready songs.
+for lv in range(1, 13):
+    n = [s_ for s_ in songbook if s_["book"] == lv]
+    if len(n) != 1: problems.append(f"book {lv}: needs exactly one song (has {len(n)})")
+if len(songs_by_id) != len(songbook): problems.append("songbook has duplicate song IDs")
+for s_ in songbook:
+    lines = [l for sec in s_["sections"] for l in sec["lines"]]
+    if s_["status"] == "ready":
+        if not s_["audio"]: problems.append(f"{s_['id']}: ready song has no audio ID")
+        elif not any(os.path.exists(os.path.join(APP, "Resources", "Audio", f"{s_['audio']}.{e}")) for e in ("m4a", "wav", "caf", "mp3")):
+            problems.append(f"{s_['id']}: recording {s_['audio']} is not bundled")
+        if not lines or any(not l.strip() for l in lines): problems.append(f"{s_['id']}: ready song needs every lyric line")
+        if any(not sec["lines"] for sec in s_["sections"]): problems.append(f"{s_['id']}: empty section")
+    elif s_["audio"]:
+        problems.append(f"{s_['id']}: a preparing song must not point at audio yet")
+    if s_["timings"] is not None and len(s_["timings"]) != len(lines):
+        problems.append(f"{s_['id']}: timings need one start time per lyric line")
+    if s_["picture"] not in asset_names: problems.append(f"{s_['id']}: picture '{s_['picture']}' missing")
+if not any(s_["book"] is None for s_ in songbook): problems.append("no bonus song slot")
+
+l1 = next(b for b in books if b["level"] == 1)
+story_audio = [p["narration"] for p in l1["pages"] if p["mode"] in STORY_MODES]
+for p in l1["pages"]:
+    for k in ("wordAudio", "soundsAudio"):
+        a_ = (p.get("card") or {}).get(k)
+        if a_ and a_ not in story_audio: story_audio.append(a_)
+story_audio += [s_["audio"] for s_ in songbook if s_["book"] == 1 and s_["audio"]]
 
 # 3. Audio IDs: Swift enums + derived clips vs manifest
 swift = open(os.path.join(APP, "Core", "AudioIDs.swift"), encoding="utf-8").read()
@@ -157,7 +205,7 @@ prompts = re.findall(r'case \w+ = "([a-z_]+)"', prompt_block)
 effect_block = swift.split("enum Effect")[1].split("}")[0]
 effects = re.findall(r'case \w+ = "([a-z_]+)"', effect_block)
 phonemes = [g["audio"] for g in next(L for L in levels if L["level"] == 1)["graphemes"] if g["audio"]]
-build_ids = phonemes + words_audio + blends + prompts + effects + story_audio + ["music_pond_loop"]
+build_ids = phonemes + words_audio + blends + prompts + effects + [a for a in story_audio if a not in words_audio + blends] + ["music_pond_loop"]
 
 # Every Prompt case must have on-screen text
 for p in prompts:

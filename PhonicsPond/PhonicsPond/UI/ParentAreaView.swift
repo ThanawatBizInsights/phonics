@@ -153,7 +153,7 @@ struct ParentAreaView: View {
                 }
             }
             SwiftUI.Section {
-                Text("Every book opens at Page 1. Books open in order: finishing every page of a level earns its big trophy and opens the next book. Levels 2–12 open once their stories are written.")
+                Text("Every book opens at Page 1, its sing-along, paused at the start. Then come the word cards (\u{201C}Learn the words\u{201D}) and the story. Books open in order: finishing every page of a level earns its big trophy and opens the next book. Levels 2–12 open once their stories are written.")
                     .font(.footnote).foregroundStyle(.secondary)
             }
         }

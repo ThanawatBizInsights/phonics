@@ -4,7 +4,7 @@
   {
    "id": "book.l1",
    "level": 1,
-   "title": "Pat by the Pond",
+   "title": "Pat and the Golden Drop",
    "status": "ready",
    "cover": "book_cover_01",
    "cast": [
@@ -12,6 +12,92 @@
     "puppy"
    ],
    "pages": [
+    {
+     "id": "l1.song",
+     "mode": "singAlong",
+     "line": null,
+     "chips": [],
+     "beat": "Sing along.",
+     "layers": [],
+     "narration": "",
+     "hearSounds": null,
+     "song": "song.l1",
+     "required": true,
+     "sunset": false
+    },
+    {
+     "id": "l1.w.sap",
+     "mode": "wordCard",
+     "line": null,
+     "chips": [
+      "sap"
+     ],
+     "beat": "Liquid that moves through a plant or tree.",
+     "layers": [],
+     "narration": "",
+     "hearSounds": null,
+     "card": {
+      "word": "sap",
+      "meaning": "Liquid that moves through a plant or tree.",
+      "example": "Pat saw a drop of sap.",
+      "picture": "sap_golden_drop",
+      "wordAudio": "word_sap",
+      "soundsAudio": "blend_s_a_p",
+      "sounds": [
+       "s",
+       "æ",
+       "p"
+      ]
+     },
+     "required": true,
+     "sunset": false
+    },
+    {
+     "id": "l1.w.sat",
+     "mode": "wordCard",
+     "line": null,
+     "chips": [
+      "sat"
+     ],
+     "beat": "Rested on a seat or on the ground.",
+     "layers": [],
+     "narration": "",
+     "hearSounds": null,
+     "card": {
+      "word": "sat",
+      "meaning": "Rested on a seat or on the ground.",
+      "example": "Pat sat by the pond.",
+      "picture": "pat_sitting_on_log",
+      "wordAudio": "word_sat",
+      "soundsAudio": null,
+      "sounds": null
+     },
+     "required": true,
+     "sunset": false
+    },
+    {
+     "id": "l1.w.pat",
+     "mode": "wordCard",
+     "line": null,
+     "chips": [
+      "pat"
+     ],
+     "beat": "A gentle tap with your hand.",
+     "layers": [],
+     "narration": "",
+     "hearSounds": null,
+     "card": {
+      "word": "pat",
+      "meaning": "A gentle tap with your hand.",
+      "example": "Mama gave Pat a gentle pat.",
+      "picture": "pat_patting",
+      "wordAudio": "word_pat",
+      "soundsAudio": null,
+      "sounds": null
+     },
+     "required": true,
+     "sunset": false
+    },
     {
      "id": "l1.p1",
      "mode": "tryReading",
@@ -140,6 +226,19 @@
    ],
    "pages": [
     {
+     "id": "l2.song",
+     "mode": "singAlong",
+     "line": null,
+     "chips": [],
+     "beat": "Sing along.",
+     "layers": [],
+     "narration": "",
+     "hearSounds": null,
+     "song": "song.l2",
+     "required": true,
+     "sunset": false
+    },
+    {
      "id": "l2.p1",
      "mode": "readTogether",
      "line": null,
@@ -222,6 +321,19 @@
     "pip"
    ],
    "pages": [
+    {
+     "id": "l3.song",
+     "mode": "singAlong",
+     "line": null,
+     "chips": [],
+     "beat": "Sing along.",
+     "layers": [],
+     "narration": "",
+     "hearSounds": null,
+     "song": "song.l3",
+     "required": true,
+     "sunset": false
+    },
     {
      "id": "l3.p1",
      "mode": "readTogether",
@@ -306,6 +418,19 @@
    ],
    "pages": [
     {
+     "id": "l4.song",
+     "mode": "singAlong",
+     "line": null,
+     "chips": [],
+     "beat": "Sing along.",
+     "layers": [],
+     "narration": "",
+     "hearSounds": null,
+     "song": "song.l4",
+     "required": true,
+     "sunset": false
+    },
+    {
      "id": "l4.p1",
      "mode": "readTogether",
      "line": null,
@@ -388,6 +513,19 @@
     "pip"
    ],
    "pages": [
+    {
+     "id": "l5.song",
+     "mode": "singAlong",
+     "line": null,
+     "chips": [],
+     "beat": "Sing along.",
+     "layers": [],
+     "narration": "",
+     "hearSounds": null,
+     "song": "song.l5",
+     "required": true,
+     "sunset": false
+    },
     {
      "id": "l5.p1",
      "mode": "readTogether",
@@ -472,6 +610,19 @@
    ],
    "pages": [
     {
+     "id": "l6.song",
+     "mode": "singAlong",
+     "line": null,
+     "chips": [],
+     "beat": "Sing along.",
+     "layers": [],
+     "narration": "",
+     "hearSounds": null,
+     "song": "song.l6",
+     "required": true,
+     "sunset": false
+    },
+    {
      "id": "l6.p1",
      "mode": "readTogether",
      "line": null,
@@ -554,6 +705,19 @@
     "pip"
    ],
    "pages": [
+    {
+     "id": "l7.song",
+     "mode": "singAlong",
+     "line": null,
+     "chips": [],
+     "beat": "Sing along.",
+     "layers": [],
+     "narration": "",
+     "hearSounds": null,
+     "song": "song.l7",
+     "required": true,
+     "sunset": false
+    },
     {
      "id": "l7.p1",
      "mode": "readTogether",
@@ -638,6 +802,19 @@
    ],
    "pages": [
     {
+     "id": "l8.song",
+     "mode": "singAlong",
+     "line": null,
+     "chips": [],
+     "beat": "Sing along.",
+     "layers": [],
+     "narration": "",
+     "hearSounds": null,
+     "song": "song.l8",
+     "required": true,
+     "sunset": false
+    },
+    {
      "id": "l8.p1",
      "mode": "readTogether",
      "line": null,
@@ -720,6 +897,19 @@
     "pip"
    ],
    "pages": [
+    {
+     "id": "l9.song",
+     "mode": "singAlong",
+     "line": null,
+     "chips": [],
+     "beat": "Sing along.",
+     "layers": [],
+     "narration": "",
+     "hearSounds": null,
+     "song": "song.l9",
+     "required": true,
+     "sunset": false
+    },
     {
      "id": "l9.p1",
      "mode": "readTogether",
@@ -804,6 +994,19 @@
    ],
    "pages": [
     {
+     "id": "l10.song",
+     "mode": "singAlong",
+     "line": null,
+     "chips": [],
+     "beat": "Sing along.",
+     "layers": [],
+     "narration": "",
+     "hearSounds": null,
+     "song": "song.l10",
+     "required": true,
+     "sunset": false
+    },
+    {
      "id": "l10.p1",
      "mode": "readTogether",
      "line": null,
@@ -886,6 +1089,19 @@
     "pip"
    ],
    "pages": [
+    {
+     "id": "l11.song",
+     "mode": "singAlong",
+     "line": null,
+     "chips": [],
+     "beat": "Sing along.",
+     "layers": [],
+     "narration": "",
+     "hearSounds": null,
+     "song": "song.l11",
+     "required": true,
+     "sunset": false
+    },
     {
      "id": "l11.p1",
      "mode": "readTogether",
@@ -970,6 +1186,19 @@
     "pip"
    ],
    "pages": [
+    {
+     "id": "l12.song",
+     "mode": "singAlong",
+     "line": null,
+     "chips": [],
+     "beat": "Sing along.",
+     "layers": [],
+     "narration": "",
+     "hearSounds": null,
+     "song": "song.l12",
+     "required": true,
+     "sunset": false
+    },
     {
      "id": "l12.p1",
      "mode": "readTogether",

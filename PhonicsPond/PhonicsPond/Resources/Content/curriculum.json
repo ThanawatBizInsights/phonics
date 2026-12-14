@@ -119,6 +119,27 @@
           "thai": "ที่"
         },
         {
+          "text": "sap",
+          "role": "reading",
+          "gpcs": [
+            {
+              "grapheme": "s",
+              "phoneme": "s"
+            },
+            {
+              "grapheme": "a",
+              "phoneme": "æ"
+            },
+            {
+              "grapheme": "p",
+              "phoneme": "p"
+            }
+          ],
+          "audio": "word_sap",
+          "picture": "sap_golden_drop",
+          "thai": "ยางไม้"
+        },
+        {
           "text": "sock",
           "role": "listening",
           "gpcs": null,

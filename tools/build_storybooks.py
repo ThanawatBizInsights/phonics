@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Writes Resources/Content/storybooks.json and Resources/Content/phonics_examples.json.
 
-Storybooks follow Phonics-Pond-Storybook-Wireframe-v2. Level 1 is a ready book;
+Storybooks follow Phonics-Pond-Storybook-Wireframe-v2. Every book opens on its sing-along page
+(lyrics in songbook.json, tools/build_songbook.py). Level 1 is a ready book;
 Levels 2–12 are drafts (story beats + example targets) and stay locked as "coming soon"
 until their lines and scenes are written. Every chip and example is checked by
 tools/validate_content.py against the curriculum's grapheme–phoneme sequence.
@@ -15,10 +16,30 @@ def layer(asset, x, width, wobble=True):
     """A scene layer: horizontal centre x and width as fractions of the scene; feet sit on the ground line."""
     return {"asset": asset, "x": x, "width": width, "wobble": wobble}
 
+def song_page(level):
+    """Every book opens on its sing-along (songbook.json "song.l<level>"); the story follows."""
+    return {"id": f"l{level}.song", "mode": "singAlong", "line": None, "chips": [], "beat": "Sing along.",
+            "layers": [], "narration": "", "hearSounds": None, "song": f"song.l{level}"}
+
+def card_page(level, word, meaning, example, picture, sounds=None):
+    """A "Learn the words" card: picture, word, simple meaning, short example, hear the word (and its sounds)."""
+    return {"id": f"l{level}.w.{word}", "mode": "wordCard", "line": None, "chips": [word], "beat": meaning,
+            "layers": [], "narration": "", "hearSounds": None,
+            "card": {"word": word, "meaning": meaning, "example": example, "picture": picture,
+                     "wordAudio": f"word_{word}",
+                     "soundsAudio": f"blend_{'_'.join(word)}" if sounds else None, "sounds": sounds}}
+
+# Book 1: sing-along → word cards (new word first, then review words) → the five story pages → big trophy.
+# The story pages keep their IDs (l1.p1–l1.p5), so trophies already earned are kept.
 LEVEL1 = {
-    "id": "book.l1", "level": 1, "title": "Pat by the Pond", "status": "ready", "cover": "book_cover_01",
+    "id": "book.l1", "level": 1, "title": "Pat and the Golden Drop", "status": "ready", "cover": "book_cover_01",
     "cast": ["pat", "puppy"],
     "pages": [
+        song_page(1),
+        card_page(1, "sap", "Liquid that moves through a plant or tree.", "Pat saw a drop of sap.",
+                  "sap_golden_drop", sounds=["s", "æ", "p"]),
+        card_page(1, "sat", "Rested on a seat or on the ground.", "Pat sat by the pond.", "pat_sitting_on_log"),
+        card_page(1, "pat", "A gentle tap with your hand.", "Mama gave Pat a gentle pat.", "pat_patting"),
         {"id": "l1.p1", "mode": "tryReading", "line": "Pat sat.", "chips": ["sat"],
          "beat": "Pat sits on a log and looks across the pond.",
          "layers": [layer("pat_sitting_on_log", 0.5, 0.56)], "narration": "story_l1_p1", "hearSounds": "sat"},
@@ -73,7 +94,7 @@ def draft_book(level, title, beats, targets):
               "beat": beats[i][0].upper() + beats[i][1:] + ".", "layers": [],
               "narration": f"story_l{level}_p{i+1}", "hearSounds": None} for i in range(5)]
     return {"id": f"book.l{level}", "level": level, "title": title, "status": "draft",
-            "cover": f"book_cover_{level:02d}", "cast": ["pat", "pip"], "pages": pages}
+            "cover": f"book_cover_{level:02d}", "cast": ["pat", "pip"], "pages": [song_page(level)] + pages}
 
 def fill_page_defaults(book):
     for p in book["pages"]:
@@ -96,8 +117,8 @@ def words_with(grapheme, phoneme, through):
                     out.append(w["text"])
     return out
 
-# s has one example: "sat" is the only Level 1 reading word with s ("sap" is left out: no clear meaning picture).
-LEVEL1_EXAMPLES = {"s": ["sat"], "a": ["at", "sat"], "t": ["tap", "at"], "p": ["pat", "tap"]}
+# "sap" joined Level 1 with Book 1's song and its golden-drop picture.
+LEVEL1_EXAMPLES = {"s": ["sat", "sap"], "a": ["at", "sat"], "t": ["tap", "at"], "p": ["pat", "sap"]}
 
 phonics = []
 for n in range(1, 13):

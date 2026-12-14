@@ -20,6 +20,15 @@ struct StorybookShelfView: View {
                 .background(Capsule().fill(Palette.cream))
                 .position(x: u(597), y: u(64))
                 .accessibilityAddTraits(.isHeader)
+            // Bonus songs sit outside the numbered levels: no trophies, no unlocking.
+            if let bonus = app.songbook.bonusSongs.first {
+                PillButton(title: "Bonus sing-along", symbol: "music.note", width: 330, style: .lavender,
+                           accessibilityText: "Bonus sing-along: \(bonus.title)\(bonus.isReady ? "" : ", song coming soon")") {
+                    app.openBonusSong(bonus.id)
+                }
+                .position(x: u(1000), y: u(64))
+                .accessibilityIdentifier("shelf.bonusSong")
+            }
             TabView(selection: $shelf) {
                 ForEach(0..<2, id: \.self) { index in
                     LazyVGrid(columns: Array(repeating: GridItem(.fixed(u(300)), spacing: u(40)), count: 3), spacing: u(26)) {
@@ -55,6 +64,7 @@ struct StorybookShelfView: View {
 
     private func cover(_ book: StoryBook) -> some View {
         let unlocked = app.store.data.isUnlocked(book, in: app.library)
+        let songReady = app.songbook.song(forBook: book.level)?.isReady ?? false
         let progress = app.store.data.book(book.id)
         // Every book opens at Page 1: "Open book" if unfinished, "Read again" if finished.
         let action = progress.levelTrophy ? "Read again" : "Open book"
@@ -68,6 +78,16 @@ struct StorybookShelfView: View {
                     KitIcon(name: book.cover, fallback: "book.closed.fill", size: u(172))
                         .saturation(unlocked ? 1 : 0.35)
                         .opacity(unlocked ? 1 : 0.75)
+                    if !songReady {
+                        // This book's new song is still being prepared.
+                        Label("Song coming soon", systemImage: "music.note")
+                            .font(.system(size: u(15), weight: .bold, design: .rounded))
+                            .foregroundStyle(Palette.inkSoft)
+                            .padding(.horizontal, u(10)).padding(.vertical, u(4))
+                            .background(Capsule().fill(Palette.cream))
+                            .frame(width: u(172), height: u(172), alignment: .bottom)
+                            .accessibilityHidden(true)
+                    }
                     if progress.levelTrophy {
                         KitIcon(name: "trophy_level", fallback: "trophy.fill", size: u(70)).offset(x: u(14), y: -u(8))
                     } else if !unlocked {
@@ -94,7 +114,7 @@ struct StorybookShelfView: View {
         }
         .buttonStyle(PressableStyle())
         .disabled(!unlocked)
-        .accessibilityLabel("Level \(book.level), \(book.title), \(status)\(unlocked ? ". \(action)" : "")")
+        .accessibilityLabel("Level \(book.level), \(book.title), \(status)\(songReady ? "" : ", new song coming soon")\(unlocked ? ". \(action)" : "")")
         .accessibilityIdentifier("cover.l\(book.level)")
     }
 }
@@ -120,15 +140,42 @@ struct StoryPageView: View {
     private var book: StoryBook? { app.library.book(id: bookID) }
     private var page: StoryPage? { book.flatMap { $0.pages.indices.contains(index) ? $0.pages[index] : nil } }
     private var isLast: Bool { (book?.pages.count ?? 1) - 1 == index }
+    /// True on the sing-along page, whose next page is the first word card.
+    private var nextIsCard: Bool {
+        guard let book, book.pages.indices.contains(index + 1) else { return false }
+        return page?.mode == .singAlong && book.pages[index + 1].mode == .wordCard
+    }
 
     var body: some View {
         ZStack(alignment: .topLeading) {
             if let book, let page {
-                LayeredScene(layers: page.layers, sunset: page.sunset)
-                    .environment(\.pageCast, book.cast)
-                    .frame(width: u(1150), height: u(470))
-                    .position(x: u(597), y: u(345))
+                switch page.mode {
+                case .singAlong, .wordCard:
+                    Group {
+                        if page.mode == .singAlong, let song = app.song(for: page) {
+                            SingAlongPanel(song: song)
+                        } else if let card = page.card {
+                            WordCardPanel(card: card)
+                        }
+                    }
+                    .position(x: u(597), y: u(420))
                     .id(page.id)
+                    learnRow(book: book, page: page)
+                        .frame(width: u(1150))
+                        .position(x: u(597), y: u(776))
+                case .tryReading, .readTogether:
+                    LayeredScene(layers: page.layers, sunset: page.sunset)
+                        .environment(\.pageCast, book.cast)
+                        .frame(width: u(1150), height: u(470))
+                        .position(x: u(597), y: u(345))
+                        .id(page.id)
+                    VStack {
+                        Spacer(minLength: 0)
+                        bottomPanel(book: book, page: page)
+                    }
+                    .padding(.bottom, u(10))
+                    .frame(width: u(CanvasSize.width), height: u(CanvasSize.height))
+                }
 
                 // Top bar: Back to books · Level 1 · Page 1 of 5 · Read to me, all one height on one centre line.
                 KitRoundButton(icon: "icon_back", fallback: "chevron.left", label: "Back to books", size: ControlMetrics.row) { leave() }
@@ -142,17 +189,12 @@ struct StoryPageView: View {
                     .background(Capsule().fill(Palette.cream))
                     .position(x: u(597), y: u(64))
                     .accessibilityIdentifier("story.pageChip")
-                AudioButton(audioID: page.narration, title: "Read to me", icon: "icon_read_aloud",
-                            fallback: "book.fill", highlightKey: "story.line")
-                    .fixedSize()
-                    .position(x: u(1028), y: u(64))
-
-                VStack {
-                    Spacer(minLength: 0)
-                    bottomPanel(book: book, page: page)
+                if page.hasNarration {
+                    AudioButton(audioID: page.narration, title: "Read to me", icon: "icon_read_aloud",
+                                fallback: "book.fill", highlightKey: "story.line")
+                        .fixedSize()
+                        .position(x: u(1028), y: u(64))
                 }
-                .padding(.bottom, u(10))
-                .frame(width: u(CanvasSize.width), height: u(CanvasSize.height))
 
                 if let overlay { overlayView(overlay, book: book) }
             }
@@ -163,7 +205,41 @@ struct StoryPageView: View {
             loaded = true
             index = min(max(startPage, 0), (book?.pages.count ?? 1) - 1)
         }
-        .onDisappear { app.audio.leaveScreen() }
+        .onDisappear {
+            app.song.stop()                 // leaving the book stops the song
+            app.audio.leaveScreen()
+        }
+    }
+
+    /// Under the sing-along: one big "Learn the words" button. Under a word card: Previous page,
+    /// "Word 1 of 3", Next page, at the same edges as on the story pages.
+    @ViewBuilder
+    private func learnRow(book: StoryBook, page: StoryPage) -> some View {
+        if page.mode == .singAlong {
+            HStack {
+                Spacer(minLength: 0)
+                PillButton(title: "Learn the words", symbol: "character.book.closed.fill", trailingSymbol: "arrow.right",
+                           height: ControlMetrics.large, width: 460) {
+                    finishPage(page, in: book)
+                }
+                .accessibilityIdentifier("song.learnWords")
+            }
+            .alignedRow()
+        } else {
+            let cards = book.pages.filter { $0.mode == .wordCard }
+            let number = (cards.firstIndex { $0.id == page.id } ?? 0) + 1
+            HStack(alignment: .center, spacing: u(12)) {
+                previousButton
+                Spacer(minLength: u(8))
+                Text("Word \(number) of \(cards.count)")
+                    .font(Typeface.child(u(26)))
+                    .foregroundStyle(Palette.inkSoft)
+                    .accessibilityIdentifier("card.count")
+                Spacer(minLength: u(8))
+                nextButton(page, in: book)
+            }
+            .alignedRow()
+        }
     }
 
     /// Two rows: the line, then one row of controls on a shared centre line.
@@ -246,13 +322,13 @@ struct StoryPageView: View {
 
     private func turn(to newIndex: Int) {
         guard let book, book.pages.indices.contains(newIndex) else { return }
-        app.audio.stop()                          // turning a page stops the previous audio
+        app.stopAllAudio()                        // turning a page stops the song and any clip
         index = newIndex
     }
 
     private func finishPage(_ page: StoryPage, in book: StoryBook) {
         guard gate.allow(), overlay == nil else { return }   // repeated taps never double-award
-        app.audio.stop()
+        app.stopAllAudio()
         var awards = PageAwards()
         app.store.update { awards = $0.finishPage(page, in: book, library: app.library) }
         if awards.pageTrophy != nil {
@@ -285,7 +361,8 @@ struct StoryPageView: View {
                         }
                         .accessibilityIdentifier("trophy.seeBig")
                     } else {
-                        PillButton(title: "Next page", trailingSymbol: "arrow.right", height: ControlMetrics.large) {
+                        PillButton(title: nextIsCard ? "Learn the words" : "Next page", trailingSymbol: "arrow.right",
+                                   height: ControlMetrics.large) {
                             self.overlay = nil
                             turn(to: index + 1)
                         }

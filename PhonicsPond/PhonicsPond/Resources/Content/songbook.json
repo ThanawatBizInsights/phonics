@@ -1,0 +1,183 @@
+{
+ "version": 1,
+ "songs": [
+  {
+   "id": "song.l1",
+   "book": 1,
+   "title": "Pat and the Golden Drop",
+   "status": "ready",
+   "audio": "song_l1_golden_drop",
+   "picture": "song_scene_l1",
+   "sections": [
+    {
+     "label": "Verse 1",
+     "lines": [
+      "Pat sat by the pond one night.",
+      "The moon was round and softly bright.",
+      "A golden drop hung on a tree.",
+      "“Are you crying?” whispered Pat. “Tell me.”"
+     ]
+    },
+    {
+     "label": "Verse 2",
+     "lines": [
+      "Mama came and looked up too.",
+      "“That little drop is sap,” she said.",
+      "“It flows inside the tree.” Pat smiled,",
+      "Then took her flipper, off to bed."
+     ]
+    },
+    {
+     "label": "Chorus",
+     "lines": [
+      "Goodnight, pond. Goodnight, tree.",
+      "Goodnight, little drop of sap.",
+      "Mama tucked the blanket in",
+      "And gave Pat’s head a gentle pat."
+     ]
+    },
+    {
+     "label": "Quiet ending",
+     "lines": [
+      "The pond went still. The stars shone bright.",
+      "Pat closed his eyes. “Goodnight, goodnight.”"
+     ]
+    }
+   ],
+   "timings": null,
+   "credit": "ElevenLabs Music (eleven_music_v2_5), vocal-style take A: warm adult female. Provisional."
+  },
+  {
+   "id": "song.l2",
+   "book": 2,
+   "title": "Pip Comes to Play",
+   "status": "preparing",
+   "audio": null,
+   "picture": "book_cover_02",
+   "sections": [],
+   "timings": null,
+   "credit": null
+  },
+  {
+   "id": "song.l3",
+   "book": 3,
+   "title": "The Pond Map",
+   "status": "preparing",
+   "audio": null,
+   "picture": "book_cover_03",
+   "sections": [],
+   "timings": null,
+   "credit": null
+  },
+  {
+   "id": "song.l4",
+   "book": 4,
+   "title": "Duck Day",
+   "status": "preparing",
+   "audio": null,
+   "picture": "book_cover_04",
+   "sections": [],
+   "timings": null,
+   "credit": null
+  },
+  {
+   "id": "song.l5",
+   "book": 5,
+   "title": "Fan and Tub",
+   "status": "preparing",
+   "audio": null,
+   "picture": "book_cover_05",
+   "sections": [],
+   "timings": null,
+   "credit": null
+  },
+  {
+   "id": "song.l6",
+   "book": 6,
+   "title": "Pack a Bag",
+   "status": "preparing",
+   "audio": null,
+   "picture": "book_cover_06",
+   "sections": [],
+   "timings": null,
+   "credit": null
+  },
+  {
+   "id": "song.l7",
+   "book": 7,
+   "title": "The Rainy Box",
+   "status": "preparing",
+   "audio": null,
+   "picture": "book_cover_07",
+   "sections": [],
+   "timings": null,
+   "credit": null
+  },
+  {
+   "id": "song.l8",
+   "book": 8,
+   "title": "Buzz and Quiz",
+   "status": "preparing",
+   "audio": null,
+   "picture": "book_cover_08",
+   "sections": [],
+   "timings": null,
+   "credit": null
+  },
+  {
+   "id": "song.l9",
+   "book": 9,
+   "title": "Ship and Fish",
+   "status": "preparing",
+   "audio": null,
+   "picture": "book_cover_09",
+   "sections": [],
+   "timings": null,
+   "credit": null
+  },
+  {
+   "id": "song.l10",
+   "book": 10,
+   "title": "Ring and Sing",
+   "status": "preparing",
+   "audio": null,
+   "picture": "book_cover_10",
+   "sections": [],
+   "timings": null,
+   "credit": null
+  },
+  {
+   "id": "song.l11",
+   "book": 11,
+   "title": "Frog Spot",
+   "status": "preparing",
+   "audio": null,
+   "picture": "book_cover_11",
+   "sections": [],
+   "timings": null,
+   "credit": null
+  },
+  {
+   "id": "song.l12",
+   "book": 12,
+   "title": "Camp by the Pond",
+   "status": "preparing",
+   "audio": null,
+   "picture": "book_cover_12",
+   "sections": [],
+   "timings": null,
+   "credit": null
+  },
+  {
+   "id": "song.bonus.lanterns",
+   "book": null,
+   "title": "Where the Lanterns Lead",
+   "status": "preparing",
+   "audio": null,
+   "picture": "book_cover_01",
+   "sections": [],
+   "timings": null,
+   "credit": null
+  }
+ ]
+}

@@ -32,6 +32,8 @@ final class MusicPlayer {
     private(set) var isPlaying = false
     private(set) var level: Level = .home
     private(set) var ducked = false
+    /// True while a sing-along song plays: the loop pauses and comes back afterwards.
+    private(set) var held = false
 
     @ObservationIgnored private var player: AVAudioPlayer?
     @ObservationIgnored private let bundle: Bundle
@@ -61,7 +63,7 @@ final class MusicPlayer {
 
     /// Call when the app becomes active (and on launch).
     func start() {
-        guard isEnabled else { return }
+        guard isEnabled, !held else { return }
         if player == nil, let url {
             player = try? AVAudioPlayer(contentsOf: url)
             player?.numberOfLoops = -1
@@ -85,6 +87,13 @@ final class MusicPlayer {
         guard newLevel != level else { return }
         level = newLevel
         player?.setVolume(targetVolume, fadeDuration: 0.6)
+    }
+
+    /// Pause the loop while a sing-along song plays; resume it (if Music is on) when the song stops.
+    func hold(_ on: Bool) {
+        guard on != held else { return }
+        held = on
+        on ? pause() : start()
     }
 
     /// Lower the music while teaching audio (sounds, words, narration) plays.

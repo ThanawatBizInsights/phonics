@@ -13,6 +13,8 @@ final class AppModel {
         case sound(level: Int, tileID: String)
         case stickers
         case trophies
+        /// A bonus sing-along outside the numbered levels.
+        case bonusSong(id: String)
         // Retired from navigation in v1.1 (kept so the old Level 1 lesson code still builds).
         case lesson(page: Int, resume: Bool)
         case stickerBook
@@ -29,6 +31,9 @@ final class AppModel {
     let store: ProgressStore
     let audio: AudioPlayer
     let music: MusicPlayer
+    /// The sing-along song on a book's first page (never plays over speech or the music loop).
+    let song: SongPlayer
+    let songbook: Songbook
     let library: StoryLibrary
     let phonicsCatalog: PhonicsCatalog
     /// Content problems found at launch (shown in the grown-up area; should be empty).
@@ -40,6 +45,7 @@ final class AppModel {
             plan = try LessonPlan.load(level: 1, bundle: bundle)
             library = try StoryLibrary.load(from: bundle)
             phonicsCatalog = try PhonicsCatalog.load(from: bundle)
+            songbook = try Songbook.load(from: bundle)
         } catch {
             fatalError("Phonics Pond content failed to load: \(error)")
         }
@@ -50,6 +56,7 @@ final class AppModel {
         #endif
         audio = AudioPlayer(bundle: bundle)
         music = MusicPlayer(enabled: store.data.settings.musicOn, bundle: bundle)
+        song = SongPlayer(bundle: bundle)
         contentIssues = EligibilityValidator.validate(curriculum) + EligibilityValidator.validate(plan, against: curriculum)
         #if DEBUG
         for issue in contentIssues { print("[content] \(issue)") }
@@ -58,6 +65,12 @@ final class AppModel {
         // Background music ducks while teaching audio plays (ready for the voice recordings).
         let music = self.music
         audio.onSpeechChange = { speaking in music.duck(speaking) }
+        // The song and spoken clips never overlap: Play stops speech; any spoken clip stops the song.
+        // While the song plays, the background loop pauses.
+        let audio = self.audio, song = self.song
+        song.stopSpeech = { audio.stop() }
+        song.holdMusic = { on in music.hold(on) }
+        audio.onWillPlay = { song.speechWillStart() }
     }
 
     var levelDefinition: LevelDefinition? { curriculum.level(level) }
@@ -72,32 +85,32 @@ final class AppModel {
     }
 
     func openPage(_ page: Int) {
-        audio.stop()
+        stopAllAudio()
         audio.needsReplayCue = false   // a deliberate tap, not a return from an interruption
         lessonSession += 1
         route = .lesson(page: page, resume: store.data.isResuming(level: level, page: page))
     }
 
     func goHome() {
-        audio.stop()
+        stopAllAudio()
         audio.needsReplayCue = false
         route = .home
     }
 
     func openStickerBook() {
-        audio.stop()
+        stopAllAudio()
         route = .stickerBook
     }
 
     func openParentArea() {
-        audio.stop()
+        stopAllAudio()
         showParentArea = true
     }
 
     // MARK: Storybook, Phonics, Stickers (v1.1)
 
     func openShelf() {
-        audio.stop()
+        stopAllAudio()
         route = .shelf
     }
 
@@ -106,7 +119,7 @@ final class AppModel {
     /// (A short trip to the background keeps the open page: the story view stays alive.)
     func openStory(_ bookID: String, page: Int? = nil) {
         guard let book = library.book(id: bookID), store.data.isUnlocked(book, in: library) else { return }
-        audio.stop()
+        stopAllAudio()
         let target = StoryLibrary.openingPage(requested: page, pageCount: book.pages.count)
         store.update { $0.setStoryPosition(bookID: bookID, page: target) }   // remembers the last book for Home
         route = .story(bookID: bookID, page: target)
@@ -121,22 +134,22 @@ final class AppModel {
     }
 
     func openPhonics(level: Int? = nil) {
-        audio.stop()
+        stopAllAudio()
         route = .phonics(level: level ?? unlockedLevels.last ?? 1)
     }
 
     func openSound(level: Int, tileID: String) {
-        audio.stop()
+        stopAllAudio()
         route = .sound(level: level, tileID: tileID)
     }
 
     func openStickers() {
-        audio.stop()
+        stopAllAudio()
         route = .stickers
     }
 
     func openTrophies() {
-        audio.stop()
+        stopAllAudio()
         route = .trophies
     }
 
@@ -144,6 +157,21 @@ final class AppModel {
     var unlockedLevels: [Int] {
         library.books.filter { store.data.isUnlocked($0, in: library) }.map(\.level).sorted()
     }
+
+    /// Leaving a screen: the song (back to 0:00) and any spoken clip stop.
+    func stopAllAudio() {
+        song.stop()
+        audio.stop()
+    }
+
+    func openBonusSong(_ id: String) {
+        guard songbook.song(id: id)?.isBonus == true else { return }
+        stopAllAudio()
+        route = .bonusSong(id: id)
+    }
+
+    /// The song for a sing-along page, if any.
+    func song(for page: StoryPage) -> Song? { page.song.flatMap { songbook.song(id: $0) } }
 
     func setMusic(_ on: Bool) {
         store.update { $0.settings.musicOn = on }
@@ -153,7 +181,7 @@ final class AppModel {
     /// Music sits lower under reading and phonics screens.
     func musicLevel(for route: Route) -> MusicPlayer.Level {
         switch route {
-        case .story, .phonics, .sound, .lesson: return .reading
+        case .story, .phonics, .sound, .lesson, .bonusSong: return .reading
         default: return .home
         }
     }
@@ -212,13 +240,24 @@ final class AppModel {
     /// Every Level 1 clip the build can play, in recording-batch order.
     var level1AudioIDs: [String] {
         AudioCatalog.ids(plan: plan, curriculum: curriculum)
-            + (library.book(level: 1)?.pages.map(\.narration) ?? [])
+            + AudioCatalog.storyIDs(library.book(level: 1), songbook: songbook, excluding: AudioCatalog.ids(plan: plan, curriculum: curriculum))
             + [MusicPlayer.trackID]
     }
 }
 
 /// Lists the clips used by a lesson plan (phonemes, words, blends, prompts, effects).
 enum AudioCatalog {
+    /// A book's own clips: story narration, word-card words and sounds, then its song.
+    static func storyIDs(_ book: StoryBook?, songbook: Songbook, excluding known: [String] = []) -> [String] {
+        guard let book else { return [] }
+        var ids: [String] = []
+        func add(_ id: String?) { if let id, !id.isEmpty, !ids.contains(id), !known.contains(id) { ids.append(id) } }
+        for page in book.pages where page.hasNarration { add(page.narration) }
+        for page in book.pages { add(page.card?.wordAudio); add(page.card?.soundsAudio) }
+        add(songbook.song(forBook: book.level)?.audio)
+        return ids
+    }
+
     static func ids(plan: LessonPlan, curriculum: Curriculum) -> [String] {
         var phonemes: [String] = []
         var words: [String] = []

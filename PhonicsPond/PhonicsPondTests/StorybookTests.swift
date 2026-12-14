@@ -20,12 +20,12 @@ final class StorybookTests: XCTestCase {
             XCTAssertEqual(Set(book.pages.map(\.id)).count, book.pages.count, "unique page IDs in \(book.id)")
         }
         XCTAssertEqual(library.book(level: 1)?.status, .ready)
-        XCTAssertEqual(library.book(level: 1)?.title, "Pat by the Pond")
+        XCTAssertEqual(library.book(level: 1)?.title, "Pat and the Golden Drop")
         XCTAssertTrue(library.books.filter { $0.level > 1 }.allSatisfy { $0.status == .draft })
     }
 
     func testLevelOneLinesAndChipsMatchTheWireframe() {
-        let pages = library.book(level: 1)!.pages
+        let pages = library.book(level: 1)!.pages.filter(\.hasNarration)
         XCTAssertEqual(pages.map(\.line), ["Pat sat.", "Tap, tap!", "Pat gives the puppy a pat.",
                                            "Pat taps at the edge of the log.", "Pat sat. The puppy stayed beside him."])
         XCTAssertEqual(pages.map(\.chips), [["sat"], ["tap"], ["pat"], ["at", "tap"], ["sat", "pat", "tap"]])
@@ -51,7 +51,7 @@ final class StorybookTests: XCTestCase {
             }
         }
         let l1 = phonics.tiles(level: 1).flatMap(\.examples)
-        XCTAssertFalse(l1.contains("sap"))
+        XCTAssertTrue(l1.contains("sap"), "sap joined Level 1 with Book 1's song")
         XCTAssertFalse(l1.contains("as"))
     }
 
@@ -59,6 +59,7 @@ final class StorybookTests: XCTestCase {
         for book in library.books {
             XCTAssertNotNil(UIImage(named: book.cover), book.cover)
             for layer in book.pages.flatMap(\.layers) { XCTAssertNotNil(UIImage(named: layer.asset), layer.asset) }
+            for card in book.pages.compactMap(\.card) { XCTAssertNotNil(UIImage(named: card.picture), card.picture) }
         }
         XCTAssertEqual(ArtworkNames.missing, [], "kit art missing from Assets.xcassets")
     }
@@ -69,7 +70,7 @@ final class StorybookTests: XCTestCase {
         let book = library.book(level: 1)!
         var data = ProgressData()
         let first = data.finishPage(book.pages[0], in: book, library: library)
-        XCTAssertEqual(first.pageTrophy, "l1.p1")
+        XCTAssertEqual(first.pageTrophy, "l1.song", "Learn the words finishes the sing-along page")
         XCTAssertNil(first.levelTrophy)
         let again = data.finishPage(book.pages[0], in: book, library: library)
         XCTAssertTrue(again.isEmpty, "rereading never awards a duplicate")
@@ -93,9 +94,9 @@ final class StorybookTests: XCTestCase {
     func testFinishingOutOfOrderStillNeedsEveryRequiredPage() {
         let book = library.book(level: 1)!
         var data = ProgressData()
-        _ = data.finishPage(book.pages[4], in: book, library: library)   // last page first
+        _ = data.finishPage(book.pages.last!, in: book, library: library)   // last page first
         XCTAssertFalse(data.book(book.id).levelTrophy)
-        for page in book.pages.prefix(4) { _ = data.finishPage(page, in: book, library: library) }
+        for page in book.pages.dropLast() { _ = data.finishPage(page, in: book, library: library) }
         XCTAssertTrue(data.book(book.id).levelTrophy)
     }
 
@@ -169,7 +170,8 @@ final class StorybookTests: XCTestCase {
 
     func testLevelOneSoundTabsUseIPA() {
         XCTAssertEqual(phonics.tiles(level: 1).map(\.phoneme), ["s", "æ", "t", "p"])
-        XCTAssertEqual(phonics.tiles(level: 1).first { $0.grapheme == "p" }?.examples, ["pat", "tap"])
+        XCTAssertEqual(phonics.tiles(level: 1).first { $0.grapheme == "p" }?.examples, ["pat", "sap"])
+        XCTAssertEqual(phonics.tiles(level: 1).first { $0.grapheme == "s" }?.examples, ["sat", "sap"])
     }
 
     // MARK: Stickers
@@ -182,7 +184,7 @@ final class StorybookTests: XCTestCase {
                                            library: library, phonics: phonics).isEmpty, "a partly read book adds nothing")
         for page in book.pages { _ = data.finishPage(page, in: book, library: library) }
         let words = StickerPool.eligible(kind: .word, completed: data.completedLevels, filter: nil, library: library, phonics: phonics)
-        XCTAssertEqual(Set(words.map(\.value)), ["sat", "tap", "pat", "at"])
+        XCTAssertEqual(Set(words.map(\.value)), ["sat", "tap", "pat", "at", "sap"])
         let sounds = StickerPool.eligible(kind: .sound, completed: data.completedLevels, filter: nil, library: library, phonics: phonics)
         XCTAssertEqual(Set(sounds.map(\.value)), ["s", "a", "t", "p"])
     }
@@ -238,7 +240,7 @@ final class StorybookTests: XCTestCase {
         }
         let reloaded = ProgressStore(url: url)
         XCTAssertEqual(reloaded.data.book(book.id).lastPage, 2)
-        XCTAssertEqual(reloaded.data.book(book.id).pageTrophies, ["l1.p1"])
+        XCTAssertEqual(reloaded.data.book(book.id).pageTrophies, ["l1.song"], "the sing-along is page 1")
         XCTAssertEqual(reloaded.data.lastBook, "book.l1")
         XCTAssertFalse(reloaded.data.settings.musicOn)
     }

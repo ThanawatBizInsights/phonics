@@ -3,6 +3,57 @@
 An original phonics app for a 6-year-old Thai learner of English. iPad landscape, laid out on an
 11-inch canvas (1194 × 834 pt) and scaled to other iPads.
 
+## v1.3: Sing along → Learn the words → Earn a reward
+
+Every book now opens on an illustrated **sing-along** (Page 1). Next come the **word cards**
+("Learn the words"), then the story pages. Book 1, **"Pat and the Golden Drop"**, is the complete example:
+
+| Page | What it is |
+|---|---|
+| 1 | Sing-along: picture, title, **Play/Pause**, **Restart**, time and progress bar next to the lyrics; exact lyrics in large Andika, scrolled by hand |
+| 2 | Word card **sap**: "Liquid that moves through a plant or tree." · "Pat saw a drop of sap." · Hear sap · Hear the sounds (/s/ /æ/ /p/ → sap) |
+| 3 | Word card **sat**: "Rested on a seat or on the ground." · "Pat sat by the pond." |
+| 4 | Word card **pat**: "A gentle tap with your hand." · "Mama gave Pat a gentle pat." |
+| 5–9 | The five story pages (unchanged IDs `l1.p1`…`l1.p5`) |
+
+- **The song never starts by itself.** Opening or reopening a book lands on the sing-along, paused at 0:00.
+- **One sound at a time.** Play stops any spoken clip and holds the background music. A spoken clip
+  stops the song. Turning the page, "Learn the words", Back, Home, leaving the book and the app going
+  to the background all stop the song and rewind it. The rules live in `SongPlayback` (`Core/Songbook.swift`),
+  which is unit-tested. `Audio/SongPlayer.swift` plays the bundled file offline.
+- **Line highlighting** is used only when a song has ear-checked `timings` (one per line, in order).
+  Book 1 has none yet, so its lyrics scroll by hand.
+- **Rewards are unchanged.** Every page, the song and the cards included, earns its small trophy on its
+  first finish. The big trophy comes after the last story page. Trophies earned before the update are kept,
+  and a finished Level 1 stays finished.
+- **Books 2–12** have a sing-along page that says **"New song coming soon"**, and their shelf covers say so too.
+- **Bonus sing-along** (shelf header): "Where the Lanterns Lead", outside the levels and coming soon.
+  It awards nothing and never unlocks a level.
+- Songs are stored in `Resources/Content/songbook.json`, written by `tools/build_songbook.py`:
+  `id`, `book` (or `null` for a bonus), `title`, `status` (`ready`/`preparing`), `audio`, `picture`,
+  `sections` (label + exact lines), `timings`, `credit`. To add a song for a book:
+  1. Put `song_l<n>_<name>.m4a` in `Resources/Audio/`.
+  2. Fill in its entry (status `ready`, audio, lyrics).
+  3. Run `python3 tools/build_songbook.py && python3 tools/validate_content.py`.
+
+  Word cards are pages in `tools/build_storybooks.py` (`card_page(...)`).
+- **Art:** the new Book 1 cover and the sap card picture are ElevenLabs images (`docs/design/source/book1-art/`).
+- **Song:** a provisional ElevenLabs Music take. See `docs/audio-review/song-book1/scores.md` and listen
+  before release.
+
+### v1.3 manual checklist (simulator)
+
+1. Storybook → Book 1: Page 1 of 9 is the sing-along, showing **Play** and `0:00`.
+2. Play → Pause → Play: the song carries on from where it paused. Restart: back to the beginning.
+3. Lyrics: the whole song scrolls by hand. Every line matches `scores.md`.
+4. While it plays: Learn the words → small trophy → **Learn the words** → the sap card, and the song is silent.
+5. Hear sap plays the word. Hear the sounds shows "Audio coming later" until a human recording arrives.
+6. Back to books while singing, then reopen: paused at 0:00. Same after pressing Home on the iPad.
+7. Music on: the background loop pauses while the song plays and comes back after.
+8. Airplane mode: everything above still works.
+9. Book 2's cover says "new song coming soon". **Bonus sing-along** shows the Lanterns page, coming soon.
+10. Larger Text (Accessibility sizes): Play, Restart, Learn the words and the card buttons are not clipped.
+
 ## v1.1: Storybook, Phonics, Stickers
 
 - **Home** has three large cards (Storybook, Phonics, Stickers) with Pat by the pond, plus a hold-to-open
@@ -85,7 +136,7 @@ Requirements: Xcode 16 or later (the project uses synchronized folders), iOS 17 
 Manual check on the simulator:
 1. Home → each of the three cards.
 2. Storybook: both shelf screens.
-3. Read all five Level 1 pages; each first finish shows a small trophy, and Finish story shows the big trophy.
+3. Read all nine Level 1 pages (song, three word cards, five story pages); each first finish shows a small trophy, and Finish story shows the big trophy.
 4. Open an unfinished book and a finished one (Read again): both start at Page 1. Trophies and unlocks are unchanged
    after rereading, and no new trophy appears.
 5. Press Home during a book and come back: the same page is still open.
@@ -114,9 +165,9 @@ pip install tree-sitter tree-sitter-language-pack && python3 tools/check_swift_s
 
 ## Audio status (Level 1)
 
-34 voice clips (plus the music loop) are bundled in `Resources/Audio/`. They use one General American ElevenLabs voice (Ava – Clear Warm Educator) and include every instruction and cue line plus the 7 whole words. Each passed automated checks: the line matches the screen text, /æ/ formants, the final consonant is released, and nothing is clipped. **No one has listened to them yet.** Their status is "Ready – auto-checked; needs your listening sign-off".
+35 voice clips (plus the music loop and the Book 1 song) are bundled in `Resources/Audio/`. They use one General American ElevenLabs voice (Ava – Clear Warm Educator) and include every instruction and cue line plus the 8 whole words (v1.3 adds `word_sap`). Each passed automated checks: the line matches the screen text, /æ/ formants, the final consonant is released, and nothing is clipped. **No one has listened to them yet.** Their status is "Ready – auto-checked; needs your listening sign-off".
 
-These 6 clips are **Needs human recording**: `phoneme_s`, `phoneme_short_a`, `phoneme_t`, `phoneme_p`, `blend_s_a_t`, `blend_p_a_t`. The ElevenLabs takes added vowels or letter names, so they're kept out of the app. They're in `docs/audio-review/rejected/` for reference. Until the recordings arrive, "hear the sounds" and letter taps show the debug "audio pending" banner.
+These 7 clips are **Needs human recording**: `phoneme_s`, `phoneme_short_a`, `phoneme_t`, `phoneme_p`, `blend_s_a_t`, `blend_p_a_t`, and (v1.3) `blend_s_a_p`. The sap model cut from `word_sap` lost its quiet /s/ and its /p/, so it's in `docs/audio-review/spoken/` for reference only. The ElevenLabs takes added vowels or letter names, so they're kept out of the app. They're in `docs/audio-review/rejected/` for reference. Until the recordings arrive, "hear the sounds" and letter taps show the debug "audio pending" banner.
 
 Details for every take are in `docs/design/level-1-audio-manifest.csv` and `docs/audio-review/`. To re-run the acoustic checks:
 
@@ -134,6 +185,8 @@ Then change the row's status in the CSV from "Needs human recording" to "Ready �
 Missing recordings never block a lesson. In Debug builds an orange "audio pending" banner names the clip,
 and **Grown-ups → Recordings** lists every clip with its status and a play button.
 Do not add text-to-speech phonemes or word models.
+
+The Book 1 song is `song_l1_golden_drop.m4a` (status "Ready – provisional; needs your listening sign-off"). Replace it with a file of the same name to change the take.
 
 ## Where to put artwork
 
