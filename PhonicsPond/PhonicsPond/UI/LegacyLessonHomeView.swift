@@ -49,7 +49,7 @@ struct LegacyLessonHomeView: View {
             }
             .position(x: u(800), y: u(680))
         }
-        .frame(width: u(CanvasSize.width), height: u(CanvasSize.height))
+        .frame(width: u(CanvasSize.width), height: u(CanvasSize.regularHeight))
         .onAppear(perform: appear)
         .onDisappear {
             idleTask?.cancel()
@@ -147,6 +147,6 @@ struct StickerBookView: View {
             .creamPanel(radius: 44)
             .position(x: u(597), y: u(480))
         }
-        .frame(width: u(CanvasSize.width), height: u(CanvasSize.height))
+        .frame(width: u(CanvasSize.width), height: u(CanvasSize.regularHeight))
     }
 }

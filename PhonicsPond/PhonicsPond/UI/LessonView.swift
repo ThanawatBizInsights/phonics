@@ -43,12 +43,12 @@ struct LessonView: View {
         ZStack(alignment: .topLeading) {
             if let lessonPage {
                 content(lessonPage)
-                    .frame(width: u(CanvasSize.width), height: u(CanvasSize.height))
+                    .frame(width: u(CanvasSize.width), height: u(CanvasSize.regularHeight))
             }
             chrome
             if showStop { stopDialog }
         }
-        .frame(width: u(CanvasSize.width), height: u(CanvasSize.height))
+        .frame(width: u(CanvasSize.width), height: u(CanvasSize.regularHeight))
         .environment(\.pageCast, lessonPage?.castIDs ?? ["pat"])
         .onAppear(perform: start)
         .onDisappear { app.audio.leaveScreen() }
@@ -124,7 +124,7 @@ struct LessonView: View {
             .padding(u(50))
             .creamPanel(radius: 44)
         }
-        .frame(width: u(CanvasSize.width), height: u(CanvasSize.height))
+        .frame(width: u(CanvasSize.width), height: u(CanvasSize.regularHeight))
     }
 
     // MARK: Flow

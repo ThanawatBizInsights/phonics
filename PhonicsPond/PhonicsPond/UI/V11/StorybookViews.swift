@@ -6,19 +6,21 @@ struct StorybookShelfView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.u) private var u
     @State private var shelf = 0
+    /// iPhone: two rows of three wide covers (picture beside the words) on each shelf screen.
+    private var compact: Bool { CanvasSize.isCompact }
 
     private var books: [StoryBook] { app.library.books.sorted { $0.level < $1.level } }
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            KitRoundButton(icon: "icon_home", fallback: "house.fill", label: "Home") { app.goHome() }
-                .position(x: u(70), y: u(64))
+            KitRoundButton(icon: "icon_home", fallback: "house.fill", label: "Home", size: compact ? ControlMetrics.row : 84) { app.goHome() }
+                .position(x: u(70), y: u(CanvasSize.topBarY))
             Text("Storybook")
                 .font(Typeface.child(u(40)))
                 .foregroundStyle(Palette.ink)
                 .padding(.horizontal, u(30)).padding(.vertical, u(10))
                 .background(Capsule().fill(Palette.cream))
-                .position(x: u(597), y: u(64))
+                .position(x: u(597), y: u(CanvasSize.topBarY))
                 .accessibilityAddTraits(.isHeader)
             // Bonus songs sit outside the numbered levels: no trophies, no unlocking.
             if let bonus = app.songbook.bonusSongs.first {
@@ -26,12 +28,13 @@ struct StorybookShelfView: View {
                            accessibilityText: "Bonus sing-along: \(bonus.title)\(bonus.isReady ? "" : ", song coming soon")") {
                     app.openBonusSong(bonus.id)
                 }
-                .position(x: u(1000), y: u(64))
+                .position(x: u(1000), y: u(CanvasSize.topBarY))
                 .accessibilityIdentifier("shelf.bonusSong")
             }
             TabView(selection: $shelf) {
                 ForEach(0..<2, id: \.self) { index in
-                    LazyVGrid(columns: Array(repeating: GridItem(.fixed(u(300)), spacing: u(40)), count: 3), spacing: u(26)) {
+                    LazyVGrid(columns: Array(repeating: GridItem(.fixed(u(compact ? 340 : 300)), spacing: u(compact ? 24 : 40)), count: 3),
+                              spacing: u(compact ? 18 : 26)) {
                         ForEach(books.filter { (index == 0) == ($0.level <= 6) }) { book in
                             cover(book)
                         }
@@ -40,22 +43,22 @@ struct StorybookShelfView: View {
                 }
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
-            .frame(width: u(1060), height: u(650))
-            .position(x: u(597), y: u(440))
+            .frame(width: u(compact ? 1100 : 1060), height: u(compact ? 410 : 650))
+            .position(x: u(597), y: u(compact ? 301 : 440))
 
             HStack(spacing: u(24)) {
-                KitRoundButton(icon: "icon_back", fallback: "chevron.left", label: "Previous shelf", size: 64, enabled: shelf > 0) {
+                KitRoundButton(icon: "icon_back", fallback: "chevron.left", label: "Previous shelf", size: compact ? ControlMetrics.row : 64, enabled: shelf > 0) {
                     withAnimation { shelf = 0 }
                 }
                 ForEach(0..<2, id: \.self) { i in
                     Circle().fill(i == shelf ? Palette.ink : Palette.lavenderDeep).frame(width: u(16), height: u(16))
                 }
                 .accessibilityHidden(true)
-                KitRoundButton(icon: "icon_next", fallback: "chevron.right", label: "Next shelf", size: 64, enabled: shelf < 1) {
+                KitRoundButton(icon: "icon_next", fallback: "chevron.right", label: "Next shelf", size: compact ? ControlMetrics.row : 64, enabled: shelf < 1) {
                     withAnimation { shelf = 1 }
                 }
             }
-            .position(x: u(597), y: u(790))
+            .position(x: u(597), y: u(compact ? 550 : 790))
             .accessibilityElement(children: .contain)
             .accessibilityLabel("Shelf \(shelf + 1) of 2")
         }
@@ -70,46 +73,57 @@ struct StorybookShelfView: View {
         let action = progress.levelTrophy ? "Read again" : "Open book"
         let status: String = progress.levelTrophy ? "finished" :
             unlocked ? "open" : (book.status == .draft ? "coming soon" : "finish Level \(book.level - 1) first")
+        let art: CGFloat = compact ? 140 : 172
+        let picture = ZStack(alignment: .topTrailing) {
+            KitIcon(name: book.cover, fallback: "book.closed.fill", size: u(art))
+                .saturation(unlocked ? 1 : 0.35)
+                .opacity(unlocked ? 1 : 0.75)
+            if !songReady {
+                // This book's new song is still being prepared.
+                Label("Song coming soon", systemImage: "music.note")
+                    .font(.system(size: u(compact ? 13 : 15), weight: .bold, design: .rounded))
+                    .foregroundStyle(Palette.inkSoft)
+                    .padding(.horizontal, u(compact ? 4 : 10)).padding(.vertical, u(4))
+                    .background(Capsule().fill(Palette.cream))
+                    .frame(width: u(art), height: u(art), alignment: .bottom)
+                    .accessibilityHidden(true)
+            }
+            if progress.levelTrophy {
+                KitIcon(name: "trophy_level", fallback: "trophy.fill", size: u(compact ? 56 : 70)).offset(x: u(14), y: -u(8))
+            } else if !unlocked {
+                KitIcon(name: "icon_lock", fallback: "lock.fill", size: u(compact ? 46 : 56))
+                    .padding(u(6)).background(Circle().fill(Palette.cream)).offset(x: u(8), y: -u(6))
+            }
+        }
+        let words = VStack(alignment: compact ? .leading : .center, spacing: u(6)) {
+            Text("Level \(book.level)")
+                .font(Typeface.child(u(28)))
+                .foregroundStyle(Palette.ink)
+            Text(unlocked || progress.levelTrophy ? book.title : status.capitalized(with: nil))
+                .font(Typeface.child(u(20)))
+                .foregroundStyle(Palette.inkSoft)
+                .lineLimit(compact ? 2 : 1).minimumScaleFactor(0.7)
+                .multilineTextAlignment(compact ? .leading : .center)
+            if unlocked {
+                PillLabel(title: action, symbol: progress.levelTrophy ? "arrow.counterclockwise" : "book.fill",
+                          height: 44, style: progress.levelTrophy ? .lavender : .blue)
+                    .fixedSize()
+                    .accessibilityHidden(true)
+            }
+        }
         return Button {
             app.openStory(book.id)
         } label: {
-            VStack(spacing: u(6)) {
-                ZStack(alignment: .topTrailing) {
-                    KitIcon(name: book.cover, fallback: "book.closed.fill", size: u(172))
-                        .saturation(unlocked ? 1 : 0.35)
-                        .opacity(unlocked ? 1 : 0.75)
-                    if !songReady {
-                        // This book's new song is still being prepared.
-                        Label("Song coming soon", systemImage: "music.note")
-                            .font(.system(size: u(15), weight: .bold, design: .rounded))
-                            .foregroundStyle(Palette.inkSoft)
-                            .padding(.horizontal, u(10)).padding(.vertical, u(4))
-                            .background(Capsule().fill(Palette.cream))
-                            .frame(width: u(172), height: u(172), alignment: .bottom)
-                            .accessibilityHidden(true)
-                    }
-                    if progress.levelTrophy {
-                        KitIcon(name: "trophy_level", fallback: "trophy.fill", size: u(70)).offset(x: u(14), y: -u(8))
-                    } else if !unlocked {
-                        KitIcon(name: "icon_lock", fallback: "lock.fill", size: u(56))
-                            .padding(u(6)).background(Circle().fill(Palette.cream)).offset(x: u(8), y: -u(6))
-                    }
-                }
-                Text("Level \(book.level)")
-                    .font(Typeface.child(u(28)))
-                    .foregroundStyle(Palette.ink)
-                Text(unlocked || progress.levelTrophy ? book.title : status.capitalized(with: nil))
-                    .font(Typeface.child(u(20)))
-                    .foregroundStyle(Palette.inkSoft)
-                    .lineLimit(1).minimumScaleFactor(0.7)
-                if unlocked {
-                    PillLabel(title: action, symbol: progress.levelTrophy ? "arrow.counterclockwise" : "book.fill",
-                              height: 44, style: progress.levelTrophy ? .lavender : .blue)
-                        .fixedSize()
-                        .accessibilityHidden(true)
+            Group {
+                if compact {
+                    HStack(spacing: u(12)) { picture; words.frame(maxWidth: .infinity, alignment: .leading) }
+                        .padding(.horizontal, u(16))
+                        .frame(width: u(340), height: u(196))
+                } else {
+                    VStack(spacing: u(6)) { picture; words }
+                        .frame(width: u(300), height: u(300))
                 }
             }
-            .frame(width: u(300), height: u(300))
             .creamPanel(radius: 34)
         }
         .buttonStyle(PressableStyle())
@@ -131,6 +145,8 @@ struct StoryPageView: View {
     @State private var overlay: Overlay?
     @State private var gate = TapGate()
     @State private var loaded = false
+    /// iPhone: shorter panels and scene; the controls stay at the same edges.
+    private var compact: Bool { CanvasSize.isCompact }
 
     enum Overlay: Equatable {
         case pageTrophy(isLast: Bool, levelEarned: Int?, unlocked: Int?)
@@ -153,33 +169,47 @@ struct StoryPageView: View {
                 case .singAlong, .wordCard:
                     Group {
                         if page.mode == .singAlong, let song = app.song(for: page) {
-                            SingAlongPanel(song: song)
+                            SingAlongPanel(song: song, height: compact ? 390 : 600)
                         } else if let card = page.card {
-                            WordCardPanel(card: card)
+                            WordCardPanel(card: card, height: compact ? 390 : 600)
                         }
                     }
-                    .position(x: u(597), y: u(420))
+                    .position(x: u(597), y: u(compact ? 291 : 420))
                     .id(page.id)
                     learnRow(book: book, page: page)
                         .frame(width: u(1150))
-                        .position(x: u(597), y: u(776))
+                        .position(x: u(597), y: u(compact ? 545 : 776))
                 case .tryReading, .readTogether:
-                    LayeredScene(layers: page.layers, sunset: page.sunset)
-                        .environment(\.pageCast, book.cast)
-                        .frame(width: u(1150), height: u(470))
-                        .position(x: u(597), y: u(345))
-                        .id(page.id)
-                    VStack {
-                        Spacer(minLength: 0)
-                        bottomPanel(book: book, page: page)
+                    if compact {
+                        // The scene takes whatever height the words and controls leave.
+                        VStack(spacing: u(6)) {
+                            LayeredScene(layers: page.layers, sunset: page.sunset)
+                                .environment(\.pageCast, book.cast)
+                                .frame(width: u(1150))
+                                .frame(maxHeight: .infinity)
+                                .id(page.id)
+                            bottomPanel(book: book, page: page)
+                        }
+                        .padding(.top, u(92)).padding(.bottom, u(6))
+                        .frame(width: u(CanvasSize.width), height: u(CanvasSize.height))
+                    } else {
+                        LayeredScene(layers: page.layers, sunset: page.sunset)
+                            .environment(\.pageCast, book.cast)
+                            .frame(width: u(1150), height: u(470))
+                            .position(x: u(597), y: u(345))
+                            .id(page.id)
+                        VStack {
+                            Spacer(minLength: 0)
+                            bottomPanel(book: book, page: page)
+                        }
+                        .padding(.bottom, u(10))
+                        .frame(width: u(CanvasSize.width), height: u(CanvasSize.height))
                     }
-                    .padding(.bottom, u(10))
-                    .frame(width: u(CanvasSize.width), height: u(CanvasSize.height))
                 }
 
                 // Top bar: Back to books · Level 1 · Page 1 of 5 · Read to me, all one height on one centre line.
                 KitRoundButton(icon: "icon_back", fallback: "chevron.left", label: "Back to books", size: ControlMetrics.row) { leave() }
-                    .position(x: u(70), y: u(64))
+                    .position(x: u(70), y: u(CanvasSize.topBarY))
                     .accessibilityIdentifier("story.back")
                 Text("Level \(book.level) · Page \(index + 1) of \(book.pages.count)")
                     .font(Typeface.child(u(30)))
@@ -187,13 +217,13 @@ struct StoryPageView: View {
                     .padding(.horizontal, u(28))
                     .frame(height: u(ControlMetrics.row))
                     .background(Capsule().fill(Palette.cream))
-                    .position(x: u(597), y: u(64))
+                    .position(x: u(597), y: u(CanvasSize.topBarY))
                     .accessibilityIdentifier("story.pageChip")
                 if page.hasNarration {
                     AudioButton(audioID: page.narration, title: "Read to me", icon: "icon_read_aloud",
                                 fallback: "book.fill", highlightKey: "story.line")
                         .fixedSize()
-                        .position(x: u(1028), y: u(64))
+                        .position(x: u(1028), y: u(CanvasSize.topBarY))
                 }
 
                 if let overlay { overlayView(overlay, book: book) }
@@ -245,15 +275,15 @@ struct StoryPageView: View {
     /// Two rows: the line, then one row of controls on a shared centre line.
     /// Previous page is always at the left edge and Next page / Finish story at the right edge.
     private func bottomPanel(book: StoryBook, page: StoryPage) -> some View {
-        VStack(spacing: u(14)) {
-            VStack(spacing: u(8)) {
+        VStack(spacing: u(compact ? 8 : 14)) {
+            VStack(spacing: u(compact ? 4 : 8)) {
                 Text(page.mode == .tryReading ? "Try reading" : "Read together")
                     .font(.system(size: u(17), weight: .bold, design: .rounded))
                     .foregroundStyle(Palette.inkSoft)
                     .padding(.horizontal, u(12)).padding(.vertical, u(3))
                     .background(Capsule().fill(Palette.lavender))
                 Text(page.line ?? page.beat)
-                    .font(Typeface.child(u(48)))
+                    .font(Typeface.child(u(compact ? 40 : 48)))
                     .foregroundStyle(Palette.ink)
                     .multilineTextAlignment(.center)
                     .lineLimit(2).minimumScaleFactor(0.6)
@@ -285,8 +315,9 @@ struct StoryPageView: View {
             }
         }
         .padding(.horizontal, u(26))
-        .padding(.vertical, u(18))
+        .padding(.vertical, u(compact ? 12 : 18))
         .frame(width: u(1150))
+        .fixedSize(horizontal: false, vertical: compact)   // iPhone: the scene above gives way, never the words
         .creamPanel(radius: 40)
     }
 
@@ -351,8 +382,8 @@ struct StoryPageView: View {
             Color.black.opacity(0.28).ignoresSafeArea().accessibilityHidden(true)
             switch overlay {
             case .pageTrophy(let isLast, let levelEarned, let unlocked):
-                VStack(spacing: u(18)) {
-                    KitIcon(name: "trophy_page", fallback: "trophy.fill", size: u(200))
+                VStack(spacing: u(compact ? 12 : 18)) {
+                    KitIcon(name: "trophy_page", fallback: "trophy.fill", size: u(compact ? 130 : 200))
                     Text("Page complete!").font(Typeface.child(u(48))).foregroundStyle(Palette.ink)
                     Text("You earned a small trophy.").font(Typeface.child(u(26))).foregroundStyle(Palette.inkSoft)
                     if isLast {
@@ -369,12 +400,12 @@ struct StoryPageView: View {
                         .accessibilityIdentifier("trophy.nextPage")
                     }
                 }
-                .padding(u(44)).frame(width: u(620)).creamPanel(radius: 44)
+                .padding(u(compact ? 28 : 44)).frame(width: u(620)).creamPanel(radius: 44)
                 .accessibilityElement(children: .contain)
             case .levelTrophy(let level, let unlocked, let isNew):
-                VStack(spacing: u(18)) {
+                VStack(spacing: u(compact ? 12 : 18)) {
                     ZStack(alignment: .bottom) {
-                        KitIcon(name: "trophy_level", fallback: "trophy.fill", size: u(270))
+                        KitIcon(name: "trophy_level", fallback: "trophy.fill", size: u(compact ? 170 : 270))
                         Text("\(level)")
                             .font(Typeface.child(u(56)))
                             .foregroundStyle(Palette.ink)
@@ -402,7 +433,7 @@ struct StoryPageView: View {
                     .alignedRow()
                     if let unlocked { Text("Level \(unlocked) is open!").font(Typeface.child(u(24))).foregroundStyle(Palette.inkSoft) }
                 }
-                .padding(u(44)).frame(width: u(820)).creamPanel(radius: 44)
+                .padding(u(compact ? 28 : 44)).frame(width: u(820)).creamPanel(radius: 44)
                 .accessibilityElement(children: .contain)
             }
         }
@@ -418,13 +449,14 @@ struct TrophyShelfView: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            KitRoundButton(icon: "icon_back", fallback: "chevron.left", label: "Back to stickers") { app.openStickers() }
-                .position(x: u(70), y: u(64))
+            KitRoundButton(icon: "icon_back", fallback: "chevron.left", label: "Back to stickers",
+                           size: CanvasSize.isCompact ? ControlMetrics.row : 84) { app.openStickers() }
+                .position(x: u(70), y: u(CanvasSize.topBarY))
             Text("My trophies")
                 .font(Typeface.child(u(40))).foregroundStyle(Palette.ink)
                 .padding(.horizontal, u(30)).padding(.vertical, u(10))
                 .background(Capsule().fill(Palette.cream))
-                .position(x: u(597), y: u(64))
+                .position(x: u(597), y: u(CanvasSize.topBarY))
                 .accessibilityAddTraits(.isHeader)
             ScrollView {
                 VStack(spacing: u(14)) {
@@ -432,9 +464,9 @@ struct TrophyShelfView: View {
                 }
                 .padding(u(24))
             }
-            .frame(width: u(1080), height: u(680))
+            .frame(width: u(1080), height: u(CanvasSize.pick(680, compact: 480)))
             .creamPanel(radius: 40)
-            .position(x: u(597), y: u(470))
+            .position(x: u(597), y: u(CanvasSize.pick(470, compact: 346)))
         }
         .frame(width: u(CanvasSize.width), height: u(CanvasSize.height))
     }

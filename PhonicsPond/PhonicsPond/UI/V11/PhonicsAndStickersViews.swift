@@ -14,6 +14,8 @@ struct PhonicsView: View {
     let tileID: String?
 
     @State private var selectedID: String?
+    /// iPhone: shorter tabs and panels; the sound and Pat sit side by side.
+    private var compact: Bool { CanvasSize.isCompact }
 
     private var tiles: [SoundTile] { app.phonicsCatalog.tiles(level: level) }
     private var tile: SoundTile? {
@@ -24,30 +26,32 @@ struct PhonicsView: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             KitRoundButton(icon: "icon_home", fallback: "house.fill", label: "Home", size: ControlMetrics.row) { app.goHome() }
-                .position(x: u(70), y: u(64))
+                .position(x: u(70), y: u(CanvasSize.topBarY))
             Text("Phonics")
-                .font(Typeface.child(u(60))).foregroundStyle(Palette.ink)
-                .position(x: u(597), y: u(64))
+                .font(Typeface.child(u(compact ? 50 : 60))).foregroundStyle(Palette.ink)
+                .position(x: u(597), y: u(CanvasSize.topBarY))
                 .accessibilityAddTraits(.isHeader)
             levelMenu
-                .position(x: u(1060), y: u(64))
+                .position(x: u(1060), y: u(CanvasSize.topBarY))
 
             tabs
                 .frame(width: u(1060))
-                .position(x: u(597), y: u(178))
+                .position(x: u(597), y: u(compact ? 142 : 178))
 
             if let tile {
                 HStack(alignment: .top, spacing: u(28)) {
                     listenPanel(tile)
                     wordsPanel(tile)
                 }
-                .frame(height: u(560), alignment: .top)
-                .position(x: u(597), y: u(530))
+                .frame(height: u(panelHeight), alignment: .top)
+                .position(x: u(597), y: u(compact ? 392 : 530))
             }
         }
         .frame(width: u(CanvasSize.width), height: u(CanvasSize.height))
         .onDisappear { app.audio.leaveScreen() }
     }
+
+    private var panelHeight: CGFloat { compact ? 396 : 560 }
 
     // MARK: Header
 
@@ -57,7 +61,7 @@ struct PhonicsView: View {
                 Button("Level \(l)") { app.openPhonics(level: l) }
             }
         } label: {
-            PillLabel(title: "Level \(level)", trailingSymbol: "chevron.down", height: 64, style: .cream)
+            PillLabel(title: "Level \(level)", trailingSymbol: "chevron.down", height: compact ? ControlMetrics.row : 64, style: .cream)
                 .fixedSize()
         }
         .accessibilityLabel("Level \(level). Choose a level")
@@ -96,14 +100,14 @@ struct PhonicsView: View {
         } label: {
             VStack(spacing: 0) {
                 Text(ipa(t))
-                    .font(.custom("Andika-Bold", fixedSize: u(54)))
+                    .font(.custom("Andika-Bold", fixedSize: u(compact ? 44 : 54)))
                     .lineLimit(1).minimumScaleFactor(0.5)
                 if needsSpelling(t) {
                     Text(t.grapheme).font(Typeface.child(u(20))).opacity(0.8)
                 }
             }
             .foregroundStyle(selected ? Color.white : Palette.ink)
-            .frame(width: u(width), height: u(92))
+            .frame(width: u(width), height: u(compact ? 80 : 92))
             .background(RoundedRectangle(cornerRadius: u(30), style: .continuous)
                 .fill(selected ? Palette.blue : Palette.lavender)
                 .shadow(color: selected ? Palette.blueDeep : Palette.lavenderDeep, radius: 0, y: u(5)))
@@ -117,61 +121,76 @@ struct PhonicsView: View {
     // MARK: Listen and repeat
 
     private func listenPanel(_ t: SoundTile) -> some View {
-        VStack(spacing: u(12)) {
+        VStack(spacing: u(compact ? 10 : 12)) {
             Text("Listen and repeat")
-                .font(Typeface.child(u(36))).foregroundStyle(Palette.ink)
+                .font(Typeface.child(u(compact ? 30 : 36))).foregroundStyle(Palette.ink)
                 .accessibilityAddTraits(.isHeader)
-            VStack(spacing: 0) {
-                Text(ipa(t))
-                    .font(.custom("Andika-Bold", fixedSize: u(120)))
-                    .lineLimit(1).minimumScaleFactor(0.4)
-                if needsSpelling(t) {
-                    Text("spelled \(t.grapheme)").font(Typeface.child(u(24))).foregroundStyle(Palette.inkSoft)
+            if compact {
+                // iPhone: the sound beside Pat and its picture.
+                HStack(alignment: .center, spacing: u(16)) {
+                    soundBox(t, width: 250, height: 120, size: 92)
+                    pictures(t, height: 100)
                 }
+            } else {
+                soundBox(t, width: 360, height: 150, size: 120)
+                pictures(t, height: 130)
             }
-            .foregroundStyle(Palette.ink)
-            .frame(width: u(360), height: u(150))
-            .background(RoundedRectangle(cornerRadius: u(34), style: .continuous).fill(Palette.lavender))
-            .playingHighlight(app.audio.isHighlighted("sound.\(t.id)"), radius: u(34))
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("sound \(ipa(t))")
-            .accessibilityIdentifier("phonics.sound")
 
-            HStack(alignment: .bottom, spacing: u(24)) {
-                KitIcon(name: ArtworkNames.patWavingCutout, fallback: "person.fill", size: u(130))
-                    .accessibilityHidden(true)
-                if UIImage(named: t.actionAsset) != nil {
-                    Image(t.actionAsset).resizable().scaledToFit()
-                        .frame(width: u(160), height: u(130))
-                        .accessibilityLabel("picture for \(t.grapheme)")
-                }
-            }
-            .frame(height: u(130))
-
-            AudioButton(audioID: t.audio, title: "Hear sound", height: ControlMetrics.large, width: 440,
-                        highlightKey: "sound.\(t.id)")
+            AudioButton(audioID: t.audio, title: "Hear sound", height: compact ? ControlMetrics.row : ControlMetrics.large,
+                        width: 440, highlightKey: "sound.\(t.id)")
             Text("Your turn!")
                 .font(Typeface.control(u(26), dynamicType)).foregroundStyle(Palette.ink)
         }
-        .padding(u(24))
-        .frame(width: u(520), height: u(560), alignment: .top)
+        .padding(u(compact ? 18 : 24))
+        .frame(width: u(520), height: u(panelHeight), alignment: .top)
         .creamPanel(radius: 40)
+    }
+
+    private func soundBox(_ t: SoundTile, width: CGFloat, height: CGFloat, size: CGFloat) -> some View {
+        VStack(spacing: 0) {
+            Text(ipa(t))
+                .font(.custom("Andika-Bold", fixedSize: u(size)))
+                .lineLimit(1).minimumScaleFactor(0.4)
+            if needsSpelling(t) {
+                Text("spelled \(t.grapheme)").font(Typeface.child(u(24))).foregroundStyle(Palette.inkSoft)
+            }
+        }
+        .foregroundStyle(Palette.ink)
+        .frame(width: u(width), height: u(height))
+        .background(RoundedRectangle(cornerRadius: u(34), style: .continuous).fill(Palette.lavender))
+        .playingHighlight(app.audio.isHighlighted("sound.\(t.id)"), radius: u(34))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("sound \(ipa(t))")
+        .accessibilityIdentifier("phonics.sound")
+    }
+
+    private func pictures(_ t: SoundTile, height: CGFloat) -> some View {
+        HStack(alignment: .bottom, spacing: u(compact ? 8 : 24)) {
+            KitIcon(name: ArtworkNames.patWavingCutout, fallback: "person.fill", size: u(height))
+                .accessibilityHidden(true)
+            if UIImage(named: t.actionAsset) != nil {
+                Image(t.actionAsset).resizable().scaledToFit()
+                    .frame(width: u(height * 1.23), height: u(height))
+                    .accessibilityLabel("picture for \(t.grapheme)")
+            }
+        }
+        .frame(height: u(height))
     }
 
     // MARK: Try these words
 
     private func wordsPanel(_ t: SoundTile) -> some View {
-        VStack(spacing: u(16)) {
+        VStack(spacing: u(compact ? 10 : 16)) {
             Text("Try these words")
-                .font(Typeface.child(u(36))).foregroundStyle(Palette.ink)
+                .font(Typeface.child(u(compact ? 30 : 36))).foregroundStyle(Palette.ink)
                 .accessibilityAddTraits(.isHeader)
             // Three fixed columns: picture · word · speaker, the same in every row.
-            VStack(spacing: u(14)) {
+            VStack(spacing: u(compact ? 8 : 14)) {
                 ForEach(t.examples, id: \.self) { word in
                     HStack(alignment: .center, spacing: u(20)) {
                         picture(word)
                         Text(word)
-                            .font(.custom("Andika-Bold", fixedSize: u(72) * min(ControlMetrics.textScale(dynamicType), 1.15)))
+                            .font(.custom("Andika-Bold", fixedSize: u(compact ? 56 : 72) * min(ControlMetrics.textScale(dynamicType), 1.15)))
                             .foregroundStyle(Palette.ink)
                             .lineLimit(1).minimumScaleFactor(0.6)
                             .frame(width: u(220), alignment: .leading)
@@ -179,15 +198,15 @@ struct PhonicsView: View {
                         SpeakerButton(audioID: app.wordID(word), label: "Hear \(word)", highlightKey: "ex.\(word)")
                     }
                     .padding(.horizontal, u(16))
-                    .frame(width: u(512), height: u(140), alignment: .leading)
+                    .frame(width: u(512), height: u(compact ? 94 : 140), alignment: .leading)
                     .background(RoundedRectangle(cornerRadius: u(30), style: .continuous).fill(Palette.butter.opacity(0.25)))
                     .accessibilityElement(children: .contain)
                     .accessibilityIdentifier("phonics.example.\(word)")
                 }
             }
         }
-        .padding(u(24))
-        .frame(width: u(560), height: u(560), alignment: .top)
+        .padding(u(compact ? 18 : 24))
+        .frame(width: u(560), height: u(panelHeight), alignment: .top)
         .creamPanel(radius: 40)
     }
 
@@ -200,7 +219,7 @@ struct PhonicsView: View {
                 Image(name).resizable().scaledToFit().padding(u(8))
             }
         }
-        .frame(width: u(116), height: u(116))
+        .frame(width: u(compact ? 80 : 116), height: u(compact ? 80 : 116))
         .clipShape(Circle())
         .accessibilityHidden(true)
     }
@@ -215,39 +234,41 @@ struct StickersView: View {
     @State private var card: StickerItem?
     @State private var lastKind: StickerItemKind = .word
     @State private var showPicture = false
+    /// iPhone: the sticker sits beside its buttons instead of above them.
+    private var compact: Bool { CanvasSize.isCompact }
 
     private var completed: Set<Int> { app.store.data.completedLevels }
 
     var body: some View {
         ZStack(alignment: .topLeading) {
             KitRoundButton(icon: "icon_home", fallback: "house.fill", label: "Home", size: ControlMetrics.row) { app.goHome() }
-                .position(x: u(70), y: u(64))
+                .position(x: u(70), y: u(CanvasSize.topBarY))
             Text("Stickers")
                 .font(Typeface.child(u(40))).foregroundStyle(Palette.ink)
                 .padding(.horizontal, u(30))
                 .frame(height: u(ControlMetrics.row))
                 .background(Capsule().fill(Palette.cream))
-                .position(x: u(597), y: u(64))
+                .position(x: u(597), y: u(CanvasSize.topBarY))
                 .accessibilityAddTraits(.isHeader)
             PillButton(title: "My trophies", symbol: "trophy.fill", style: .cream) { app.openTrophies() }
                 .fixedSize()
-                .position(x: u(1030), y: u(64))
+                .position(x: u(1030), y: u(CanvasSize.topBarY))
                 .accessibilityIdentifier("stickers.trophies")
 
             if completed.isEmpty {
-                VStack(spacing: u(22)) {
-                    KitIcon(name: "sticker_album", fallback: "book.closed", size: u(220))
+                VStack(spacing: u(compact ? 14 : 22)) {
+                    KitIcon(name: "sticker_album", fallback: "book.closed", size: u(compact ? 140 : 220))
                     Text("Finish Level 1 to start sticker practice.")
                         .font(Typeface.child(u(38))).foregroundStyle(Palette.ink).multilineTextAlignment(.center)
                         .accessibilityIdentifier("stickers.empty")
                     PillButton(title: "Open Storybook", symbol: "book.fill", height: ControlMetrics.large) { app.openShelf() }
                         .fixedSize()
                 }
-                .padding(u(40)).creamPanel(radius: 44)
-                .position(x: u(597), y: u(450))
+                .padding(u(compact ? 26 : 40)).creamPanel(radius: 44)
+                .position(x: u(597), y: u(compact ? 340 : 450))
             } else {
-                controls.position(x: u(597), y: u(170))
-                cardArea.position(x: u(597), y: u(520))
+                controls.position(x: u(597), y: u(compact ? 146 : 170))
+                cardArea.position(x: u(597), y: u(compact ? 384 : 520))
             }
         }
         .frame(width: u(CanvasSize.width), height: u(CanvasSize.height))
@@ -278,42 +299,63 @@ struct StickersView: View {
     @ViewBuilder
     private var cardArea: some View {
         if let card {
-            VStack(spacing: u(20)) {
-                ZStack {
-                    KitIcon(name: "sticker_blank_star", fallback: "star", size: u(300)).opacity(0.35)
-                    Text(card.value)
-                        .font(Typeface.letter(u(card.kind == .word ? 130 : 170)))
-                        .foregroundStyle(Palette.ink)
-                        .accessibilityIdentifier("stickers.card")
-                }
-                if card.kind == .word {
-                    Text("Try it! Then check.").font(Typeface.child(u(26))).foregroundStyle(Palette.inkSoft)
-                    HStack(alignment: .center, spacing: u(20)) {
-                        AudioButton(audioID: app.wordID(card.value), title: "Hear word", width: 280, highlightKey: "sticker.word")
-                        if let picture = app.word(card.value)?.picture, UIImage(named: picture) != nil {
-                            if showPicture {
-                                Image(picture).resizable().scaledToFit().frame(width: u(150), height: u(120))
-                                    .accessibilityLabel("picture for \(card.value)")
-                            } else {
-                                PillButton(title: "Show picture", symbol: "photo", width: 280, style: .cream) { showPicture = true }
-                            }
-                        }
+            Group {
+                if compact {
+                    HStack(alignment: .center, spacing: u(30)) {
+                        sticker(card, size: 210)
+                        cardButtons(card)
                     }
-                    .alignedRow()
+                    .padding(u(24)).frame(width: u(940))
                 } else {
-                    AudioButton(audioID: soundAudio(card), title: "Hear sound", width: 280, highlightKey: "sticker.sound")
-                        .fixedSize()
+                    VStack(spacing: u(20)) {
+                        sticker(card, size: 300)
+                        cardButtons(card)
+                    }
+                    .padding(u(36)).frame(width: u(700))
                 }
-                PillButton(title: "Another", symbol: "arrow.clockwise", width: 280) { draw(card.kind, avoid: card) }
-                    .fixedSize()
-                    .accessibilityIdentifier("stickers.another")
             }
-            .padding(u(36)).frame(width: u(700)).creamPanel(radius: 44)
+            .creamPanel(radius: 44)
         } else {
             VStack(spacing: u(16)) {
-                KitIcon(name: "sticker_album", fallback: "book.closed", size: u(200))
+                KitIcon(name: "sticker_album", fallback: "book.closed", size: u(compact ? 150 : 200))
                 Text("Pick Random word or Random sound.").font(Typeface.child(u(30))).foregroundStyle(Palette.inkSoft)
             }
+        }
+    }
+
+    private func sticker(_ card: StickerItem, size: CGFloat) -> some View {
+        ZStack {
+            KitIcon(name: "sticker_blank_star", fallback: "star", size: u(size)).opacity(0.35)
+            Text(card.value)
+                .font(Typeface.letter(u((card.kind == .word ? 130 : 170) * size / 300)))
+                .foregroundStyle(Palette.ink)
+                .accessibilityIdentifier("stickers.card")
+        }
+    }
+
+    private func cardButtons(_ card: StickerItem) -> some View {
+        VStack(spacing: u(compact ? 14 : 20)) {
+            if card.kind == .word {
+                Text("Try it! Then check.").font(Typeface.child(u(26))).foregroundStyle(Palette.inkSoft)
+                HStack(alignment: .center, spacing: u(20)) {
+                    AudioButton(audioID: app.wordID(card.value), title: "Hear word", width: 280, highlightKey: "sticker.word")
+                    if let picture = app.word(card.value)?.picture, UIImage(named: picture) != nil {
+                        if showPicture {
+                            Image(picture).resizable().scaledToFit().frame(width: u(150), height: u(120))
+                                .accessibilityLabel("picture for \(card.value)")
+                        } else {
+                            PillButton(title: "Show picture", symbol: "photo", width: 280, style: .cream) { showPicture = true }
+                        }
+                    }
+                }
+                .alignedRow()
+            } else {
+                AudioButton(audioID: soundAudio(card), title: "Hear sound", width: 280, highlightKey: "sticker.sound")
+                    .fixedSize()
+            }
+            PillButton(title: "Another", symbol: "arrow.clockwise", width: 280) { draw(card.kind, avoid: card) }
+                .fixedSize()
+                .accessibilityIdentifier("stickers.another")
         }
     }
 

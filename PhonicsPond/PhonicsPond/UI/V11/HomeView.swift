@@ -26,6 +26,9 @@ struct HomeView: View {
         ]
     }
 
+    /// iPhone: the same three cards in one row, shorter art, a smaller Pat.
+    private var compact: Bool { CanvasSize.isCompact }
+
     var body: some View {
         ZStack(alignment: .topLeading) {
             Text("Phonics Pond")
@@ -35,7 +38,7 @@ struct HomeView: View {
                 .padding(.vertical, u(12))
                 .background(Capsule().fill(Palette.cream))
                 .overlay(Capsule().stroke(Palette.creamEdge, lineWidth: u(3)))
-                .position(x: u(230), y: u(64))
+                .position(x: u(230), y: u(CanvasSize.topBarY))
                 .accessibilityAddTraits(.isHeader)
 
             VStack(spacing: u(4)) {
@@ -45,22 +48,24 @@ struct HomeView: View {
                     .foregroundStyle(Palette.ink)
                     .accessibilityHidden(true)
             }
-            .position(x: u(1110), y: u(74))
+            .position(x: u(1110), y: u(compact ? 56 : 74))
 
             Mascot()
-                .frame(width: u(300), height: u(300))
-                .position(x: u(597), y: u(240))
+                .frame(width: u(compact ? 170 : 300), height: u(compact ? 170 : 300))
+                .position(x: u(597), y: u(compact ? 160 : 240))
 
             HStack(spacing: u(36)) {
                 ForEach(cards) { card in cardView(card) }
             }
-            .position(x: u(597), y: u(560))
+            .position(x: u(597), y: u(compact ? 425 : 560))
 
-            // Reserved for future activities: new cards go here as they become available.
-            Color.clear
-                .frame(width: u(1080), height: u(70))
-                .position(x: u(597), y: u(780))
-                .accessibilityHidden(true)
+            if !compact {
+                // Reserved for future activities: new cards go here as they become available.
+                Color.clear
+                    .frame(width: u(1080), height: u(70))
+                    .position(x: u(597), y: u(780))
+                    .accessibilityHidden(true)
+            }
         }
         .frame(width: u(CanvasSize.width), height: u(CanvasSize.height))
         .onAppear { app.store.update { $0.hasLaunchedBefore = true } }
@@ -69,8 +74,8 @@ struct HomeView: View {
 
     private func cardView(_ card: HomeCard) -> some View {
         Button(action: card.action) {
-            VStack(spacing: u(10)) {
-                KitIcon(name: card.art, fallback: card.fallback, size: u(190))
+            VStack(spacing: u(compact ? 6 : 10)) {
+                KitIcon(name: card.art, fallback: card.fallback, size: u(compact ? 150 : 190))
                 Text(card.title)
                     .font(Typeface.child(u(44)))
                     .foregroundStyle(Palette.ink)
@@ -79,7 +84,7 @@ struct HomeView: View {
                     .foregroundStyle(Palette.inkSoft)
                     .opacity(card.subtitle == nil ? 0 : 1)
             }
-            .frame(width: u(320), height: u(330))
+            .frame(width: u(320), height: u(compact ? 290 : 330))
             .creamPanel(radius: 44)
         }
         .buttonStyle(PressableStyle())

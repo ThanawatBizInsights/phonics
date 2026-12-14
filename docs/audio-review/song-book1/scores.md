@@ -55,31 +55,32 @@ less well. **Your ears overrule this.**
   instrumental break after "a gentle pat" before the Quiet ending, but it could also be a long held
   note. Please listen there.
 
-### Line start times (from Scribe; not used by the app)
+### Line times (from the word timing the app uses)
 
-The app highlights lines **only** with ear-checked timings, so `timings` is `null` in
-`songbook.json` and the child scrolls the lyrics by hand. If these times sound right when you
-listen, paste them into `tools/build_songbook.py` as `timings` and highlighting turns on by itself.
+The earlier table here was wrong: it was built from Scribe's word list by matching the first "the"
+of the song to line 2, which shifted lines 2–3 by several seconds. These rows come from
+`Resources/Content/song_timing/song_l1_golden_drop.timing.json`: the first word's start and the
+last word's end, timed on the bundled `song_l1_golden_drop.m4a`. See `timing/README.md`.
 
-| s | Line |
-|---|---|
-| 1.0 | Pat sat by the pond one night. |
-| 4.2 | The moon was round and softly bright. |
-| 14.2 | A golden drop hung on a tree. |
-| 19.4 | “Are you crying?” whispered Pat. “Tell me.” |
-| 34.4 | Mama came and looked up too. |
-| 39.4 | “That little drop is sap,” she said. |
-| 46.5 | “It flows inside the tree.” Pat smiled, |
-| 56.5 | Then took her flipper, off to bed. |
-| 67.7 | Goodnight, pond. Goodnight, tree. |
-| 71.1 | Goodnight, little drop of sap. |
-| 81.1 | Mama tucked the blanket in |
-| 87.4 | And gave Pat’s head a gentle pat. |
-| 107.5 | The pond went still. The stars shone bright. |
-| 114.4 | Pat closed his eyes. “Goodnight, goodnight.” |
+| Start s | End s | Section | Line |
+|---|---|---|---|
+| 0.94 | 6.47 | Verse 1 | Pat sat by the pond one night. |
+| 7.52 | 13.10 | Verse 1 | The moon was round and softly bright. |
+| 14.16 | 19.76 | Verse 1 | A golden drop hung on a tree. |
+| 21.03 | 28.23 | Verse 1 | “Are you crying?” whispered Pat. “Tell me.” |
+| 34.26 | 39.81 | Verse 2 | Mama came and looked up too. |
+| 40.64 | 46.48 | Verse 2 | “That little drop is sap,” she said. |
+| 47.29 | 56.34 | Verse 2 | “It flows inside the tree.” Pat smiled, |
+| 56.46 | 62.23 | Verse 2 | Then took her flipper, off to bed. |
+| 67.70 | 73.17 | Chorus | Goodnight, pond. Goodnight, tree. |
+| 74.36 | 79.77 | Chorus | Goodnight, little drop of sap. |
+| 80.98 | 86.49 | Chorus | Mama tucked the blanket in |
+| 87.28 | 95.87 | Chorus | And gave Pat’s head a gentle pat. |
+| 107.50 | 113.35 | Quiet ending | The pond went still. The stars shone bright. |
+| 114.30 | 122.94 | Quiet ending | Pat closed his eyes. “Goodnight, goodnight.” |
 
-Line 2 starting 3 s after line 1, and line 3 starting 10 s after line 2, look odd for a 72 BPM
-lullaby. That's one more reason these times aren't trusted yet.
+Between lines there is no active word: the intro (0–0.94 s), the breaths between phrases, the
+instrumental break (95.87–107.50 s) and the outro after 122.94 s.
 
 ## Listening checklist
 

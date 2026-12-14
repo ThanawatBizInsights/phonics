@@ -52,16 +52,18 @@ appS = {
     "INFOPLIST_KEY_UIApplicationSceneManifest_Generation": "YES", "INFOPLIST_KEY_UILaunchScreen_Generation": "YES",
     "INFOPLIST_KEY_UIRequiresFullScreen": "YES", "INFOPLIST_KEY_UIStatusBarHidden": "YES",
     "INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad": '"UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"',
+    # iPhone (v1.4): landscape only, like the iPad; screens use the compact 1194 x 600 canvas.
+    "INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone": '"UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"',
     "LD_RUNPATH_SEARCH_PATHS": ['"$(inherited)"', '"@executable_path/Frameworks"'], "MARKETING_VERSION": "0.1",
     "PRODUCT_BUNDLE_IDENTIFIER": "app.phonicspond.PhonicsPond", "PRODUCT_NAME": '"$(TARGET_NAME)"',
     "SUPPORTED_PLATFORMS": '"iphoneos iphonesimulator"', "SUPPORTS_MACCATALYST": "NO",
     "SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD": "NO", "SWIFT_EMIT_LOC_STRINGS": "YES", "SWIFT_VERSION": "5.0",
-    "TARGETED_DEVICE_FAMILY": "2"}
+    "TARGETED_DEVICE_FAMILY": "\"1,2\""}
 testBase = {
     "CODE_SIGN_STYLE": "Automatic", "CURRENT_PROJECT_VERSION": "1", "DEVELOPMENT_TEAM": '""',
     "GENERATE_INFOPLIST_FILE": "YES", "IPHONEOS_DEPLOYMENT_TARGET": "17.0", "MARKETING_VERSION": "0.1",
     "PRODUCT_NAME": '"$(TARGET_NAME)"', "SUPPORTED_PLATFORMS": '"iphoneos iphonesimulator"',
-    "SWIFT_EMIT_LOC_STRINGS": "NO", "SWIFT_VERSION": "5.0", "TARGETED_DEVICE_FAMILY": "2"}
+    "SWIFT_EMIT_LOC_STRINGS": "NO", "SWIFT_VERSION": "5.0", "TARGETED_DEVICE_FAMILY": "\"1,2\""}
 unitS = dict(testBase, **{
     "BUNDLE_LOADER": '"$(TEST_HOST)"', "PRODUCT_BUNDLE_IDENTIFIER": "app.phonicspond.PhonicsPondTests",
     "TEST_HOST": '"$(BUILT_PRODUCTS_DIR)/PhonicsPond.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/PhonicsPond"'})

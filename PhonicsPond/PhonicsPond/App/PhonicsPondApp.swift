@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 @main
 struct PhonicsPondApp: App {
@@ -6,6 +7,9 @@ struct PhonicsPondApp: App {
 
     init() {
         Typeface.registerBundledFonts()
+        // iPhone (landscape) uses the shorter compact canvas; iPad keeps the 1194 × 834 layout.
+        CanvasSize.isCompact = UIDevice.current.userInterfaceIdiom == .phone
+            || ProcessInfo.processInfo.arguments.contains("-compactLayout")
         _app = State(initialValue: AppModel())
     }
 

@@ -18,6 +18,8 @@ struct SingAlongPanel: View {
     let song: Song
     var width: CGFloat = 1150
     var height: CGFloat = 600
+    /// iPhone: a smaller picture, so the right side keeps room for the controls and a few lyric lines.
+    private var compact: Bool { CanvasSize.isCompact }
 
     private var player: SongPlayer { app.song }
     private var playable: Bool { song.isReady && player.isAvailable(song.audio) }
@@ -27,26 +29,26 @@ struct SingAlongPanel: View {
     }
 
     var body: some View {
-        HStack(alignment: .top, spacing: u(26)) {
-            VStack(spacing: u(14)) {
-                SongPicture(name: song.picture, size: u(430))
+        HStack(alignment: .top, spacing: u(compact ? 22 : 26)) {
+            VStack(spacing: u(compact ? 8 : 14)) {
+                SongPicture(name: song.picture, size: u(compact ? 260 : 430))
                 Text(song.title)
-                    .font(Typeface.child(u(30)))
+                    .font(Typeface.child(u(compact ? 26 : 30)))
                     .foregroundStyle(Palette.ink)
                     .multilineTextAlignment(.center)
                     .lineLimit(2).minimumScaleFactor(0.8)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("song.title")
             }
-            .frame(width: u(440))
+            .frame(width: u(compact ? 270 : 440))
 
-            VStack(alignment: .leading, spacing: u(14)) {
+            VStack(alignment: .leading, spacing: u(compact ? 8 : 14)) {
                 if playable { controls } else { comingSoon }
                 lyrics
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
-        .padding(u(26))
+        .padding(u(compact ? 20 : 26))
         .frame(width: u(width), height: u(height))
         .creamPanel(radius: 40)
         .onAppear { app.song.load(playable ? song.audio : nil) }   // always paused at 0:00
@@ -54,7 +56,7 @@ struct SingAlongPanel: View {
     }
 
     private var controls: some View {
-        VStack(alignment: .leading, spacing: u(10)) {
+        VStack(alignment: .leading, spacing: u(compact ? 4 : 10)) {
             HStack(alignment: .center, spacing: u(14)) {
                 PillButton(title: player.isPlaying ? "Pause" : "Play",
                            symbol: player.isPlaying ? "pause.fill" : "play.fill", width: 200) {
@@ -152,7 +154,7 @@ struct SingAlongPanel: View {
 
     private func lyricsText(active: WordCue?) -> some View {
         let size = u(34) * ControlMetrics.textScale(dynamicType)
-        return VStack(alignment: .leading, spacing: u(18)) {
+        return VStack(alignment: .leading, spacing: u(compact ? 12 : 18)) {
             Color.clear.frame(height: 0).id(Self.topID)
             if song.sections.isEmpty {
                 Text("This book’s new song is still being made. You can still learn the words and read the story.")
@@ -236,15 +238,17 @@ struct WordCardPanel: View {
     let card: WordCard
     var width: CGFloat = 1150
     var height: CGFloat = 600
+    /// iPhone: smaller picture and word, one row of buttons at the standard row height.
+    private var compact: Bool { CanvasSize.isCompact }
 
     private var wordKey: String { "card.\(card.word)" }
 
     var body: some View {
-        HStack(alignment: .center, spacing: u(40)) {
-            SongPicture(name: card.picture, size: u(400))
-            VStack(alignment: .leading, spacing: u(16)) {
+        HStack(alignment: .center, spacing: u(compact ? 30 : 40)) {
+            SongPicture(name: card.picture, size: u(compact ? 300 : 400))
+            VStack(alignment: .leading, spacing: u(compact ? 8 : 16)) {
                 Text(card.word)
-                    .font(.custom("Andika-Bold", fixedSize: u(104)))
+                    .font(.custom("Andika-Bold", fixedSize: u(compact ? 76 : 104)))
                     .foregroundStyle(Palette.ink)
                     .padding(.horizontal, u(16))
                     .background(RoundedRectangle(cornerRadius: u(16))
@@ -252,30 +256,30 @@ struct WordCardPanel: View {
                     .accessibilityLabel("word \(card.word)")
                     .accessibilityIdentifier("card.word")
                 Text(card.meaning)
-                    .font(.custom("Andika-Regular", fixedSize: u(30) * ControlMetrics.textScale(dynamicType)))
+                    .font(.custom("Andika-Regular", fixedSize: u(compact ? 26 : 30) * ControlMetrics.textScale(dynamicType)))
                     .foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("card.meaning")
                 Text("“\(card.example)”")
-                    .font(.custom("Andika-Bold", fixedSize: u(32) * ControlMetrics.textScale(dynamicType)))
+                    .font(.custom("Andika-Bold", fixedSize: u(compact ? 28 : 32) * ControlMetrics.textScale(dynamicType)))
                     .foregroundStyle(Palette.inkSoft)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityLabel("Example: \(card.example)")
                     .accessibilityIdentifier("card.example")
                 HStack(alignment: .center, spacing: u(16)) {
-                    AudioButton(audioID: card.wordAudio, title: "Hear \(card.word)", height: ControlMetrics.large,
+                    AudioButton(audioID: card.wordAudio, title: "Hear \(card.word)", height: compact ? ControlMetrics.row : ControlMetrics.large,
                                 width: 250, highlightKey: wordKey)
                         .accessibilityIdentifier("card.hearWord")
                     if let sounds = card.soundsAudio {
                         AudioButton(audioID: sounds, title: "Hear the sounds", icon: "icon_speaker", fallback: "waveform",
-                                    height: ControlMetrics.large, width: 370, style: .lavender)
+                                    height: compact ? ControlMetrics.row : ControlMetrics.large, width: 370, style: .lavender)
                             .accessibilityIdentifier("card.hearSounds")
                     }
                 }
                 .alignedRow()
                 if let line = card.soundsLine {
                     Text(line)
-                        .font(.custom("Andika-Bold", fixedSize: u(30) * ControlMetrics.textScale(dynamicType)))
+                        .font(.custom("Andika-Bold", fixedSize: u(compact ? 26 : 30) * ControlMetrics.textScale(dynamicType)))
                         .foregroundStyle(Palette.ink)
                         .accessibilityLabel("Sounds: \(card.sounds?.joined(separator: ", ") ?? ""), then \(card.word)")
                         .accessibilityIdentifier("card.soundsLine")
@@ -283,7 +287,7 @@ struct WordCardPanel: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(u(36))
+        .padding(u(compact ? 24 : 36))
         .frame(width: u(width), height: u(height))
         .creamPanel(radius: 40)
     }
@@ -301,7 +305,7 @@ struct BonusSongView: View {
             KitRoundButton(icon: "icon_back", fallback: "chevron.left", label: "Back to books", size: ControlMetrics.row) {
                 app.openShelf()
             }
-            .position(x: u(70), y: u(64))
+            .position(x: u(70), y: u(CanvasSize.topBarY))
             .accessibilityIdentifier("bonus.back")
             Text("Bonus sing-along")
                 .font(Typeface.child(u(30)))
@@ -309,11 +313,11 @@ struct BonusSongView: View {
                 .padding(.horizontal, u(28))
                 .frame(height: u(ControlMetrics.row))
                 .background(Capsule().fill(Palette.cream))
-                .position(x: u(597), y: u(64))
+                .position(x: u(597), y: u(CanvasSize.topBarY))
                 .accessibilityAddTraits(.isHeader)
             if let song = app.songbook.song(id: songID) {
-                SingAlongPanel(song: song, height: 660)
-                    .position(x: u(597), y: u(460))
+                SingAlongPanel(song: song, height: CanvasSize.pick(660, compact: 490))
+                    .position(x: u(597), y: u(CanvasSize.pick(460, compact: 343)))
             }
         }
         .frame(width: u(CanvasSize.width), height: u(CanvasSize.height))

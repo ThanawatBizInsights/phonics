@@ -1,6 +1,8 @@
 import SwiftUI
 
-/// Scales the 1194 × 834 canvas to the screen and routes between screens.
+/// Scales the canvas (1194 × 834 on iPad, 1194 × 600 on iPhone) to the screen and routes between screens.
+/// The retired Level 1 lesson screens (reachable only from Grown-ups) keep the iPad canvas and are
+/// letterboxed on iPhone.
 struct RootView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.scenePhase) private var scenePhase
@@ -13,11 +15,12 @@ struct RootView: View {
 
     var body: some View {
         GeometryReader { geo in
-            let k = min(geo.size.width / CanvasSize.width, geo.size.height / CanvasSize.height)
+            let canvasHeight = usesRegularCanvas ? CanvasSize.regularHeight : CanvasSize.height
+            let k = min(geo.size.width / CanvasSize.width, geo.size.height / canvasHeight)
             ZStack {
                 PondBackground()
                 screen
-                    .frame(width: CanvasSize.width * k, height: CanvasSize.height * k)
+                    .frame(width: CanvasSize.width * k, height: canvasHeight * k)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 VStack {
                     Spacer()
@@ -53,6 +56,13 @@ struct RootView: View {
         .onAppear {
             app.music.setLevel(app.musicLevel(for: app.route))
             app.music.start()
+        }
+    }
+
+    private var usesRegularCanvas: Bool {
+        switch app.route {
+        case .lesson, .stickerBook: return true
+        default: return false
         }
     }
 

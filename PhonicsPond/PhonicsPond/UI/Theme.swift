@@ -57,10 +57,23 @@ enum Typeface {
     }
 }
 
-/// The layout is drawn on an 11-inch iPad landscape canvas and scaled to the screen.
+/// The layout is drawn on a fixed canvas and scaled to the screen.
+///
+/// - Regular (iPad): 1194 × 834, the 11-inch iPad in landscape.
+/// - Compact (iPhone, landscape): 1194 × 600, the same width and a shorter height, so a phone gets the
+///   same coordinates across with about 0.56–0.68 scale instead of 0.45–0.49 and every screen has a
+///   compact layout. Chosen once at launch from the device; `-compactLayout` forces it for UI tests on iPad.
 enum CanvasSize {
     static let width: CGFloat = 1194
-    static let height: CGFloat = 834
+    static let regularHeight: CGFloat = 834
+    static let compactHeight: CGFloat = 600
+    /// True on iPhone. Set once at launch, before the first view is built.
+    static var isCompact = false
+    static var height: CGFloat { isCompact ? compactHeight : regularHeight }
+    /// A canvas value for the current layout: `CanvasSize.pick(64, compact: 48)`.
+    static func pick(_ regular: CGFloat, compact: CGFloat) -> CGFloat { isCompact ? compact : regular }
+    /// Centre line of the top bar (Back · title · action) on every screen.
+    static var topBarY: CGFloat { pick(64, compact: 48) }
 }
 
 /// Converts canvas points to screen points: `u(120)`.

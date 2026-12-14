@@ -187,7 +187,7 @@ struct SoundCardsView: View {
             .frame(width: u(700))
             .creamPanel(radius: 36)
         }
-        .frame(width: u(CanvasSize.width), height: u(CanvasSize.height))
+        .frame(width: u(CanvasSize.width), height: u(CanvasSize.regularHeight))
     }
 
     private func appear() {

@@ -1,7 +1,88 @@
-# Phonics Pond (iPad, SwiftUI)
+# Phonics Pond (iPad and iPhone, SwiftUI)
 
-An original phonics app for a 6-year-old Thai learner of English. iPad landscape, laid out on an
-11-inch canvas (1194 × 834 pt) and scaled to other iPads.
+An original phonics app for a 6-year-old Thai learner of English. Landscape only. iPad is laid out on an
+11-inch canvas (1194 × 834 pt) and scaled to other iPads; iPhone (v1.4) uses a compact 1194 × 600 canvas
+with its own layout for every screen.
+
+## v1.4: Word-by-word sing-along, and iPhone
+
+**The highlight follows the singing.** On the sing-along, the word being sung gets a soft golden
+background. "Pat" lights up as it is sung, then "sat", then "by", and so on. The full line stays in dark
+Andika and every word keeps the same padding, so nothing moves or reflows. Only the lyrics panel scrolls,
+gently, to keep the sung line in view; with Reduce Motion it jumps instead. The layout is unchanged:
+picture and title on the left; Play/Pause, Restart, the time, the (now draggable) progress bar and the
+lyrics on the right; **Learn the words** below.
+
+| Event | What the highlight does |
+|---|---|
+| Play | follows `AVAudioPlayer.currentTime`, the source of truth, redrawn up to 30 times a second |
+| Pause | freezes on the current word |
+| Play again | carries on from the real audio position |
+| Restart | back to 0:00, no word lit, lyrics scrolled back to Verse 1 |
+| Seek (drag or tap the bar; VoiceOver: swipe up/down = ±5 s) | the right word and line at once, even while paused |
+| Intro, breaths between phrases, instrumental break, outro | no word lit |
+| Held note | stays lit until the singer stops |
+| Song ends | no word lit, Learn the words ready |
+| Learn the words, page turn, Back, Home, background | playback and highlighting stop; reopening the book starts at Page 1, paused at 0:00 |
+
+**Which books have it.** Only Book 1, timed to its bundled recording
+`Resources/Audio/song_l1_golden_drop.m4a` (SHA-256 `685acb8d…5895f`, 135.0 s). Books 2–12 and the bonus song
+have no recordings yet; their pages show the lyrics (or "coming soon") with no highlight. Grown-ups ›
+Recordings lists each song's word-timing status.
+
+**How it is stored.** `Resources/Content/song_timing/<audio>.timing.json`, named by the song's `timing`
+field in `songbook.json`. It has one cue per displayed word: an `id` `s<section>.l<line>.w<word>` (so the four
+"Goodnight," and the two "pat"s are all distinct), the `text` exactly as displayed (punctuation included),
+and `start`/`end` in seconds. The lyrics in `songbook.json` are untouched. The file records the recording's
+SHA-256 and the app checks it on load (`Core/SongTiming.swift`), so a new take dropped in under the same
+name turns highlighting **off** until it is retimed; it never replays old cues. `validate_content.py` checks
+the same thing, plus token-for-token coverage of the lyrics, ordered and non-overlapping cues of at
+least 80 ms, and the status.
+
+**Status.** `verified` (checked by ear), `machineChecked` (aligned and cross-checked by machine, not yet
+heard), or `pending` (no highlight). Book 1 ships as **machineChecked**. Its method, numbers, spot-check
+plots and preview videos are in `docs/audio-review/song-book1/timing/README.md`. After listening, mark it:
+
+```bash
+python3 tools/align_song.py song_l1_golden_drop --set-status verified --checked-by "your name"
+```
+
+### How to time a new song
+
+Never spread words evenly or estimate from the tempo. If the vocals can't be aligned, leave `timing: null`
+(lyrics still show, no highlight).
+
+1. Bundle the final `song_l<n>_<name>.m4a`, mark the song `ready` and fill in the exact lyrics in `tools/build_songbook.py`.
+2. Get Scribe word timestamps for that exact file (`docs/audio-review/.../transcripts/full_words.json`).
+3. Split the vocals: `spleeter separate -p spleeter:2stems -o stems <file>` (Python 3.10 venv).
+4. Align: `python3 tools/align_song.py <audio> --song song.l<n> --scribe <words.json> --vocals stems/<audio>/vocals.wav`.
+5. Cross-check: `python3 tools/check_song_timing_sphinx.py stems/<audio>/vocals.wav <timing.json> <out.json>`.
+   Look at every word over 120 ms with `tools/plot_song_timing.py`, fix it or write down why the cue stands,
+   then re-run `align_song.py ... --check <summary.json>`.
+6. Watch a preview with the audio: `python3 tools/render_timing_preview.py <audio> --from 0 --to 30`.
+7. Set `"timing": "<audio>.timing.json"` in `build_songbook.py`, then run `build_songbook.py` and `validate_content.py`.
+
+**iPhone (landscape).** The project now targets iPhone and iPad (`TARGETED_DEVICE_FAMILY 1,2`, landscape
+only on both). On iPhone, `CanvasSize.isCompact` selects a 1194 × 600 canvas, and each screen uses its compact
+layout: three Home cards in a row; shelf covers with the picture beside the words; a shorter story scene above
+the words and controls; a 260-pt sing-along picture with the controls and about four lyric lines beside it;
+the word card with its picture to the left; the Phonics sound beside Pat; and the sticker beside its buttons.
+Control rows are 80 instead of 76 on the canvas, so they are at least 44 pt even on an iPhone SE (scale 0.559),
+while labels keep their iPad size and still fit their pills. The retired Level 1 lesson screens (reachable
+only from Grown-ups) keep the iPad canvas and are letterboxed. Launch with `-compactLayout` to see the phone
+layout on an iPad simulator.
+
+### v1.4 manual checklist (iPad and iPhone simulators)
+
+1. Book 1 → Play: "Pat" lights up on the first sung note (0.94 s), then "sat", "by"… The highlight is golden, the text stays dark, and nothing shifts.
+2. Pause on a word: it stays lit. Play: it carries on from there.
+3. Drag the bar to about 1:15: "Goodnight," (held) is lit at once and the chorus line scrolls into view.
+4. Drag to about 1:41 (instrumental break): nothing is lit.
+5. Restart: nothing lit, lyrics back at Verse 1.
+6. While it sings, tap Learn the words: silence, the trophy, then the sap card. Back to books and reopen: Page 1, paused at 0:00.
+7. Reduce Motion on: the lyrics jump to the line instead of gliding.
+8. Repeat 1–6 on an iPhone (e.g. iPhone 16 and iPhone SE, landscape): nothing is clipped, and every screen in the manual check below fits.
+9. Compare the highlight with your ear across the whole song; report any word that is early or late.
 
 ## v1.3: Sing along → Learn the words → Earn a reward
 
@@ -21,8 +102,7 @@ Every book now opens on an illustrated **sing-along** (Page 1). Next come the **
   stops the song. Turning the page, "Learn the words", Back, Home, leaving the book and the app going
   to the background all stop the song and rewind it. The rules live in `SongPlayback` (`Core/Songbook.swift`),
   which is unit-tested. `Audio/SongPlayer.swift` plays the bundled file offline.
-- **Line highlighting** is used only when a song has ear-checked `timings` (one per line, in order).
-  Book 1 has none yet, so its lyrics scroll by hand.
+- **Highlighting**: superseded in v1.4 by word-by-word timing (above).
 - **Rewards are unchanged.** Every page, the song and the cards included, earns its small trophy on its
   first finish. The big trophy comes after the last story page. Trophies earned before the update are kept,
   and a finished Level 1 stays finished.
@@ -31,7 +111,7 @@ Every book now opens on an illustrated **sing-along** (Page 1). Next come the **
   It awards nothing and never unlocks a level.
 - Songs are stored in `Resources/Content/songbook.json`, written by `tools/build_songbook.py`:
   `id`, `book` (or `null` for a bonus), `title`, `status` (`ready`/`preparing`), `audio`, `picture`,
-  `sections` (label + exact lines), `timings`, `credit`. To add a song for a book:
+  `sections` (label + exact lines), `timing` (v1.4: word-timing file or `null`), `credit`. To add a song for a book:
   1. Put `song_l<n>_<name>.m4a` in `Resources/Audio/`.
   2. Fill in its entry (status `ready`, audio, lyrics).
   3. Run `python3 tools/build_songbook.py && python3 tools/validate_content.py`.
@@ -129,7 +209,8 @@ Every book now opens on an illustrated **sing-along** (Page 1). Next come the **
 Requirements: Xcode 16 or later (the project uses synchronized folders), iOS 17 SDK.
 
 1. Open `PhonicsPond/PhonicsPond.xcodeproj`.
-2. Select the **PhonicsPond** scheme and an **iPad Pro 11-inch** or **iPad Air 11-inch** simulator.
+2. Select the **PhonicsPond** scheme and an **iPad Pro 11-inch** / **iPad Air 11-inch** simulator, or an
+   **iPhone** simulator (rotate to landscape).
 3. Set your team under Signing & Capabilities if you run on a device (bundle ID `app.phonicspond.PhonicsPond`).
 4. Run (⌘R). Test (⌘U) runs the unit tests and the UI flow tests.
 
@@ -151,6 +232,16 @@ From the command line:
 
 ```bash
 xcodebuild test -project PhonicsPond/PhonicsPond.xcodeproj -scheme PhonicsPond -destination 'platform=iOS Simulator,name=iPad Pro 13-inch (M5)'
+```
+
+```bash
+xcodebuild test -project PhonicsPond/PhonicsPond.xcodeproj -scheme PhonicsPond -destination 'platform=iOS Simulator,name=iPhone 16'
+```
+
+Record the first verse on a booted simulator (start, play the song, stop after about 30 s with Ctrl-C):
+
+```bash
+xcrun simctl io booted recordVideo --codec h264 first_verse.mp4
 ```
 
 Checks that run without Xcode (content, audio list, Swift syntax):

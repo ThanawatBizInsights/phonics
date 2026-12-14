@@ -50,8 +50,9 @@ struct KitRoundButton: View {
 /// One set of sizes for every control that shares a row on the Storybook, Phonics and Stickers screens,
 /// so paired controls have the same height, padding and icon size, and line up on one centre.
 enum ControlMetrics {
-    /// Buttons, chips and speakers that share a row.
-    static let row: CGFloat = 76
+    /// Buttons, chips and speakers that share a row. A little taller on the compact (iPhone) canvas,
+    /// so a row is still at least 44 pt on the smallest phone (iPhone SE: 80 × 0.559 = 44.7 pt).
+    static var row: CGFloat { CanvasSize.isCompact ? 80 : 76 }
     /// Larger paired actions (trophy overlays, the Phonics "Hear sound").
     static let large: CGFloat = 84
     /// Label size relative to the control height.
@@ -59,6 +60,12 @@ enum ControlMetrics {
     static let iconRatio: CGFloat = 0.42
     static let paddingRatio: CGFloat = 0.32
     static let spacing: CGFloat = 10
+
+    /// The height a control's label, icon and side padding are sized from. On the compact canvas the
+    /// taller row only adds touch height, so labels measured for the iPad still fit their pill widths.
+    static func content(_ height: CGFloat) -> CGFloat {
+        CanvasSize.isCompact && height == row ? 76 : height
+    }
 
     /// Control labels follow the system text size (capped), on top of the canvas scale.
     static func textScale(_ size: DynamicTypeSize) -> CGFloat {
@@ -115,7 +122,8 @@ struct PillLabel: View {
     var pending = false
 
     var body: some View {
-        let iconSize = u(height * ControlMetrics.iconRatio)
+        let content = ControlMetrics.content(height)
+        let iconSize = u(content * ControlMetrics.iconRatio)
         HStack(spacing: u(ControlMetrics.spacing)) {
             if let icon {
                 KitIcon(name: icon, fallback: symbol ?? "circle", size: iconSize)
@@ -124,7 +132,7 @@ struct PillLabel: View {
             }
             if !title.isEmpty {
                 Text(title)
-                    .font(Typeface.control(u(height * ControlMetrics.textRatio), dynamicType))
+                    .font(Typeface.control(u(content * ControlMetrics.textRatio), dynamicType))
                     .lineLimit(2)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -139,7 +147,7 @@ struct PillLabel: View {
             }
         }
         .foregroundStyle(!available ? Palette.inkSoft : (style == .blue ? Color.white : Palette.ink))
-        .padding(.horizontal, u(height * ControlMetrics.paddingRatio))
+        .padding(.horizontal, u(content * ControlMetrics.paddingRatio))
         .padding(.vertical, u(6))
         .frame(minWidth: width.map { u($0) } ?? u(height), maxWidth: width.map { u($0) },
                minHeight: u(height), maxHeight: stretch ? CGFloat.infinity : nil, alignment: .center)
